@@ -286,3 +286,20 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
             openPath(v.getContext(), gameDirectory, false);
         });"""),
 ])
+
+
+# Local profiles can install Fabric/mod JAR files without Microsoft authentication.
+patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java", [
+    ("""        if (hasOnlineProfile()) {
+            mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+            mInstallJarButton.setOnLongClickListener(v -> {
+                runInstallerWithConfirmation(true);
+                return true;
+            });
+        } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));""",
+     """        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+        mInstallJarButton.setOnLongClickListener(v -> {
+            runInstallerWithConfirmation(true);
+            return true;
+        });"""),
+])
