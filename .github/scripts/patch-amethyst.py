@@ -72,9 +72,11 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
      '''    private List<String> readHellyLayout() {
         SharedPreferences prefs = requireContext().getSharedPreferences("helly_layout", 0);
         String saved = prefs.getString("menu_order", "custom,install,logs,files");
-        List<String> order = new ArrayList<>(Arrays.asList(saved.split(",")));
         List<String> valid = Arrays.asList("custom", "install", "logs", "files");
-        order.removeIf(item -> !valid.contains(item));
+        List<String> order = new ArrayList<>();
+        for (String item : saved.split(",")) {
+            if (valid.contains(item) && !order.contains(item)) order.add(item);
+        }
         for (String item : valid) if (!order.contains(item)) order.add(item);
         return order;
     }
