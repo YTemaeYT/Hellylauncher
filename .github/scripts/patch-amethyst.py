@@ -159,3 +159,53 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
     private File getCurrentProfileDirectory() {'''),
 ])
 print("Amethyst Helly patches applied.")
+
+
+# HellyLauncher-owned home screen: custom navigation, profile header and launch panel.
+(ROOT / "app_pojavlauncher/src/main/res/layout/fragment_launcher.xml").write_text(r"""<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/fragment_menu_main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#100B1C">
+    <LinearLayout android:id="@+id/helly_sidebar" android:layout_width="64dp" android:layout_height="0dp" android:orientation="vertical" android:gravity="top|center_horizontal" android:paddingTop="16dp" android:background="#17112A" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <TextView android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:text="H" android:textStyle="bold" android:textSize="25sp" android:textColor="#FFFFFF" android:background="#8B5CF6"/>
+        <Button android:id="@+id/home_nav_button" android:layout_width="50dp" android:layout_height="50dp" android:layout_marginTop="24dp" android:text="⌂" android:textSize="24sp" android:textColor="#FFFFFF" android:backgroundTint="#39245B" android:contentDescription="Главная"/>
+        <Button android:id="@+id/settings_nav_button" android:layout_width="50dp" android:layout_height="50dp" android:layout_marginTop="12dp" android:text="⚙" android:textSize="22sp" android:textColor="#C9B8E8" android:backgroundTint="#241A38" android:contentDescription="Настройки"/>
+    </LinearLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/helly_content" android:layout_width="0dp" android:layout_height="0dp" android:layout_margin="10dp" android:padding="14dp" android:background="#171D31" app:layout_constraintStart_toEndOf="@id/helly_sidebar" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <LinearLayout android:id="@+id/helly_profile" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="8dp" android:background="#202840" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <TextView android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="H" android:textStyle="bold" android:textSize="20sp" android:textColor="#FFFFFF" android:background="#7651B8"/>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
+                <TextView android:id="@+id/profile_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Игрок" android:textStyle="bold" android:textSize="16sp" android:textColor="#FFFFFF"/>
+                <TextView android:id="@+id/profile_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HellyLauncher" android:textSize="13sp" android:textColor="#A99BBB"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/hero_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HELLO, PLAYER" android:textStyle="bold" android:textSize="22sp" android:textColor="#F4EEFF" app:layout_constraintTop_toBottomOf="@id/helly_profile" app:layout_constraintBottom_toTopOf="@id/skin_preview" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintVertical_bias="0.35"/>
+        <TextView android:id="@+id/skin_preview" android:layout_width="140dp" android:layout_height="150dp" android:gravity="center" android:text="3D SKIN" android:textStyle="bold" android:textSize="24sp" android:textColor="#D8C6FF" android:background="#24233A" app:layout_constraintTop_toBottomOf="@id/hero_title" app:layout_constraintBottom_toTopOf="@id/version_label" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+        <TextView android:id="@+id/version_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ВЫБРАННАЯ ВЕРСИЯ" android:textStyle="bold" android:textSize="11sp" android:textColor="#A99BBB" app:layout_constraintBottom_toTopOf="@id/mc_version_spinner" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+        <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="wrap_content" android:layout_height="52dp" android:minWidth="190dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="20sp" android:background="#24233A" app:drawableEndSize="16dp" app:drawableStartIntegerScaling="true" app:drawableStartSize="28dp" app:drawableEndPadding="4dp" app:layout_constraintBottom_toTopOf="@id/play_button" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+        <ImageButton android:id="@+id/edit_profile_button" android:layout_width="40dp" android:layout_height="40dp" android:visibility="gone" android:src="@drawable/ic_edit_profile" app:layout_constraintEnd_toEndOf="@id/mc_version_spinner" app:layout_constraintTop_toTopOf="@id/mc_version_spinner"/>
+        <com.kdt.mcgui.MineButton android:id="@+id/play_button" android:layout_width="0dp" android:layout_height="62dp" android:layout_marginHorizontal="8dp" android:layout_marginBottom="4dp" android:text="▶   ЗАПУСТИТЬ HELLY" android:textAllCaps="false" android:textStyle="bold" android:textSize="18sp" android:textColor="#211632" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/news_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/discord_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/custom_control_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/install_jar_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/share_logs_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+        <com.kdt.mcgui.LauncherMenuButton android:id="@+id/open_files_button" android:visibility="gone" android:layout_width="1dp" android:layout_height="1dp"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
+""", encoding="utf-8")
+
+patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java", [
+    ('        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);',
+     """        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        view.findViewById(R.id.settings_nav_button).setOnClickListener(v -> {
+            String[] options = {"Редактор раскладки", "Установить Fabric / мод", "Папка Minecraft", "Поделиться логами", "Профиль"};
+            new AlertDialog.Builder(requireContext()).setTitle("Настройки HellyLauncher").setItems(options, (dialog, which) -> {
+                if (which == 0) mCustomControlButton.performLongClick();
+                else if (which == 1) mInstallJarButton.performClick();
+                else if (which == 2) mOpenDirectoryButton.performClick();
+                else if (which == 3) mShareLogsButton.performClick();
+                else mEditProfileButton.performClick();
+            }).show();
+        });
+        view.findViewById(R.id.profile_name).setOnClickListener(v -> mEditProfileButton.performClick());
+        view.findViewById(R.id.skin_preview).setOnClickListener(v -> mEditProfileButton.performClick());"""),
+])
