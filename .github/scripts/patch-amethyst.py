@@ -209,3 +209,13 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
         view.findViewById(R.id.profile_name).setOnClickListener(v -> mEditProfileButton.performClick());
         view.findViewById(R.id.skin_preview).setOnClickListener(v -> mEditProfileButton.performClick());"""),
 ])
+
+
+# Allow local/offline profiles without requiring a previously authenticated Microsoft account.
+patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/SelectAuthFragment.java", [
+    ('mLocalButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity(), () -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null)));',
+     'mLocalButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null));'),
+])
+patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java", [
+    ('        if (!hasOnlineProfile()){\n            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);\n        }\n', ''),
+])
