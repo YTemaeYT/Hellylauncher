@@ -178,7 +178,7 @@ print("Amethyst Helly patches applied.")
             </LinearLayout>
         </LinearLayout>
         <TextView android:id="@+id/hero_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HELLO, PLAYER" android:textStyle="bold" android:textSize="22sp" android:textColor="#F4EEFF" app:layout_constraintTop_toBottomOf="@id/helly_profile" app:layout_constraintBottom_toTopOf="@id/skin_preview" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintVertical_bias="0.35"/>
-        <TextView android:id="@+id/skin_preview" android:layout_width="140dp" android:layout_height="150dp" android:gravity="center" android:text="3D SKIN" android:textStyle="bold" android:textSize="24sp" android:textColor="#D8C6FF" android:background="#24233A" app:layout_constraintTop_toBottomOf="@id/hero_title" app:layout_constraintBottom_toTopOf="@id/version_label" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+        <TextView android:id="@+id/skin_preview" android:layout_width="230dp" android:layout_height="112dp" android:gravity="center" android:text="JAVA EDITION&#10;VANILLA  •  FABRIC" android:textStyle="bold" android:textSize="18sp" android:textColor="#E9DDFF" android:background="#302044" app:layout_constraintTop_toBottomOf="@id/hero_title" app:layout_constraintBottom_toTopOf="@id/version_label" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
         <TextView android:id="@+id/version_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ВЫБРАННАЯ ВЕРСИЯ" android:textStyle="bold" android:textSize="11sp" android:textColor="#A99BBB" app:layout_constraintBottom_toTopOf="@id/mc_version_spinner" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
         <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="wrap_content" android:layout_height="52dp" android:minWidth="190dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="20sp" android:background="#24233A" app:drawableEndSize="16dp" app:drawableStartIntegerScaling="true" app:drawableStartSize="28dp" app:drawableEndPadding="4dp" app:layout_constraintBottom_toTopOf="@id/play_button" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
         <ImageButton android:id="@+id/edit_profile_button" android:layout_width="40dp" android:layout_height="40dp" android:visibility="gone" android:src="@drawable/ic_edit_profile" app:layout_constraintEnd_toEndOf="@id/mc_version_spinner" app:layout_constraintTop_toTopOf="@id/mc_version_spinner"/>
@@ -264,4 +264,25 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/tasks/MinecraftDownlo
                     downloadGame(activity, version, realVersion);
                     listener.onDownloadDone();
                 }""")
+])
+
+
+# Let local/offline profiles open their actual game directory too.
+patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java", [
+    ("""        mOpenDirectoryButton.setOnClickListener((v)-> {
+            if (Tools.isDemoProfile(v.getContext())){ // Say a different message when on demo profile since they might see the hidden demo folder
+                hasNoOnlineProfileDialog(getActivity(), getString(R.string.demo_unsupported), getString(R.string.change_account));
+            } else if (!hasOnlineProfile()) { // Otherwise display the generic pop-up to log in
+                hasNoOnlineProfileDialog(requireActivity());
+            } else openPath(v.getContext(), getCurrentProfileDirectory(), false);
+
+        });""",
+     """        mOpenDirectoryButton.setOnClickListener(v -> {
+            File gameDirectory = getCurrentProfileDirectory();
+            if (!gameDirectory.exists() && !gameDirectory.mkdirs()) {
+                Toast.makeText(requireContext(), "Не удалось открыть папку Minecraft", Toast.LENGTH_LONG).show();
+                return;
+            }
+            openPath(v.getContext(), gameDirectory, false);
+        });"""),
 ])
