@@ -19,7 +19,6 @@ patch("app_pojavlauncher/build.gradle", [
     ('org.angelauramc.amethyst.scoped.gamefolder.debug', 'com.hellylauncher.app.scoped.gamefolder.debug'),
     ('org.angelauramc.amethyst.scoped.controlfolder.debug', 'com.hellylauncher.app.scoped.controlfolder.debug'),
     ('org.angelauramc.amethyst.scoped.gamefolder', 'com.hellylauncher.app.scoped.gamefolder'),
-    ('org.angelauramc.amethyst.scoped.controlfolder', 'com.hellylauncher.app.scoped.controlfolder'),
     ('org.angelauramc.amethyst', 'com.hellylauncher.app'),
     ('"Amethyst (Debug)"', '"HellyLauncher (Debug)"'),
     ('"Amethyst"', '"HellyLauncher"'),
