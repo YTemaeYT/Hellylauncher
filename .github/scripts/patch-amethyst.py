@@ -150,7 +150,7 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
 
     private void saveHellyLayout(List<String> order) {
         requireContext().getSharedPreferences("helly_layout", 0).edit()
-                .putString("menu_order", String.join(",", order))
+                .putString("menu_order", android.text.TextUtils.join(",", order))
                 .apply();
     }
 
