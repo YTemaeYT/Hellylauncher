@@ -12,14 +12,15 @@ def patch(path, replacements):
         data = data.replace(old, new, 1)
     file.write_text(data, encoding="utf-8")
 
-# Helly branding and purple palette.
+# Helly branding and purple palette. Match package names independent of quote style.
 patch("app_pojavlauncher/build.gradle", [
     ('applicationId "org.angelauramc.amethyst"', 'applicationId "com.hellylauncher.app"'),
-    ('"org.angelauramc.amethyst.debug"', '"com.hellylauncher.app.debug"'),
-    ('"org.angelauramc.amethyst.scoped.gamefolder.debug"', '"com.hellylauncher.app.scoped.gamefolder.debug"'),
-    ('"org.angelauramc.amethyst.scoped.controlfolder.debug"', '"com.hellylauncher.app.scoped.controlfolder.debug"'),
-    ('"org.angelauramc.amethyst.scoped.gamefolder"', '"com.hellylauncher.app.scoped.gamefolder"'),
-    ('"org.angelauramc.amethyst.scoped.controlfolder"', '"com.hellylauncher.app.scoped.controlfolder"'),
+    ('org.angelauramc.amethyst.debug', 'com.hellylauncher.app.debug'),
+    ('org.angelauramc.amethyst.scoped.gamefolder.debug', 'com.hellylauncher.app.scoped.gamefolder.debug'),
+    ('org.angelauramc.amethyst.scoped.controlfolder.debug', 'com.hellylauncher.app.scoped.controlfolder.debug'),
+    ('org.angelauramc.amethyst.scoped.gamefolder', 'com.hellylauncher.app.scoped.gamefolder'),
+    ('org.angelauramc.amethyst.scoped.controlfolder', 'com.hellylauncher.app.scoped.controlfolder'),
+    ('org.angelauramc.amethyst', 'com.hellylauncher.app'),
     ('"Amethyst (Debug)"', '"HellyLauncher (Debug)"'),
     ('"Amethyst"', '"HellyLauncher"'),
 ])
