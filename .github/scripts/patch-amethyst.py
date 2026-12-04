@@ -116,7 +116,7 @@ import java.nio.charset.StandardCharsets;
                     api.disconnect();
                 }
                 if (installerVersion == null || installerVersion.isBlank()) throw new IOException("Fabric Installer version not found");
-                File cache = new File(Tools.DIR_CACHE);
+                File cache = new File(Tools.DIR_GAME_HOME, ".helly-cache");
                 if (!cache.exists() && !cache.mkdirs()) throw new IOException("Cannot create launcher cache");
                 File installerFile = new File(cache, "fabric-installer-" + installerVersion + ".jar");
                 URL jarUrl = new URL("https://maven.fabricmc.net/net/fabricmc/fabric-installer/" + installerVersion + "/fabric-installer-" + installerVersion + ".jar");
