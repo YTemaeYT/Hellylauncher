@@ -77,7 +77,8 @@ import java.nio.charset.StandardCharsets;
     ('        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));',
      '''        mCustomControlButton.setText("Редактор сенсорного управления");
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));'''),
-    ('    private void showHellyInstallDialog() {
+        private File getCurrentProfileDirectory() {',
+     '''    private void showHellyInstallDialog() {
         String[] options = {"Скачать Fabric Installer", "Выбрать JAR-файл", "Ввести Java-аргументы"};
         new AlertDialog.Builder(requireContext())
                 .setTitle("Установка Fabric и модов")
@@ -144,8 +145,7 @@ import java.nio.charset.StandardCharsets;
         });
     }
 
-    private File getCurrentProfileDirectory() {',
-     '''    private List<String> readHellyLayout() {
+    private List<String> readHellyLayout() {
         SharedPreferences prefs = requireContext().getSharedPreferences("helly_layout", 0);
         String saved = prefs.getString("menu_order", "custom,install,logs,files");
         List<String> valid = Arrays.asList("custom", "install", "logs", "files");
