@@ -89,6 +89,10 @@ import java.nio.charset.StandardCharsets;
 
     private void downloadFabricInstaller() {
         Activity activity = requireActivity();
+        if (MultiRTUtils.getExactJreName(8) == null) {
+            Toast.makeText(activity, "Сначала установи Java 8 в разделе Runtime.", Toast.LENGTH_LONG).show();
+            return;
+        }
         Toast.makeText(activity, "Загружаю Fabric Installer...", Toast.LENGTH_LONG).show();
         net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
             try {
