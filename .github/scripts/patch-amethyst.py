@@ -57,18 +57,89 @@ patch("app_pojavlauncher/src/main/res/layout/fragment_launcher.xml", [
     ('<ScrollView\n\t\tandroid:layout_width=', '<ScrollView\n\t\tandroid:id="@+id/menu_scroll_view"\n\t\tandroid:layout_width='),
 ])
 patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java", [
-    ('import android.view.View;\n', 'import android.view.View;\nimport android.widget.ScrollView;\nimport android.content.SharedPreferences;\n'),
+    ('import android.view.View;\n', '''import android.view.View;
+import android.app.Activity;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.widget.ScrollView;
+import android.content.SharedPreferences;
+import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+'''),
     ('import androidx.appcompat.app.AlertDialog;\n', 'import androidx.appcompat.app.AlertDialog;\nimport androidx.constraintlayout.widget.ConstraintLayout;\nimport androidx.constraintlayout.widget.ConstraintSet;\n'),
     ('import java.io.File;\n', 'import java.io.File;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.List;\n'),
     ('        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));',
-     '''        mCustomControlButton.setText("Редактор раскладки");
-        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
-        mCustomControlButton.setOnLongClickListener(v -> {
-            showHellyLayoutEditor(view, 0);
-            return true;
+     '''        mCustomControlButton.setText("Редактор сенсорного управления");
+        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));'''),
+    ('    private void showHellyInstallDialog() {
+        String[] options = {"Скачать Fabric Installer", "Выбрать JAR-файл", "Ввести Java-аргументы"};
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Установка Fabric и модов")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) downloadFabricInstaller();
+                    else if (which == 1) runInstallerWithConfirmation(false);
+                    else runInstallerWithConfirmation(true);
+                }).show();
+    }
+
+    private void downloadFabricInstaller() {
+        Activity activity = requireActivity();
+        Toast.makeText(activity, "Загружаю Fabric Installer...", Toast.LENGTH_LONG).show();
+        net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
+            try {
+                URL apiUrl = new URL("https://meta.fabricmc.net/v2/versions/installer");
+                HttpURLConnection api = (HttpURLConnection) apiUrl.openConnection();
+                api.setConnectTimeout(20000);
+                api.setReadTimeout(20000);
+                String installerVersion;
+                try (java.io.InputStream input = api.getInputStream()) {
+                    JSONArray versions = new JSONArray(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+                    installerVersion = versions.optJSONObject(0).optString("version");
+                    for (int i = 0; i < versions.length(); i++) {
+                        JSONObject candidate = versions.optJSONObject(i);
+                        if (candidate != null && candidate.optBoolean("stable")) {
+                            installerVersion = candidate.optString("version");
+                            break;
+                        }
+                    }
+                } finally {
+                    api.disconnect();
+                }
+                if (installerVersion == null || installerVersion.isBlank()) throw new IOException("Fabric Installer version not found");
+                File cache = new File(Tools.DIR_CACHE);
+                if (!cache.exists() && !cache.mkdirs()) throw new IOException("Cannot create launcher cache");
+                File installerFile = new File(cache, "fabric-installer-" + installerVersion + ".jar");
+                URL jarUrl = new URL("https://maven.fabricmc.net/net/fabricmc/fabric-installer/" + installerVersion + "/fabric-installer-" + installerVersion + ".jar");
+                HttpURLConnection download = (HttpURLConnection) jarUrl.openConnection();
+                download.setConnectTimeout(20000);
+                download.setReadTimeout(120000);
+                try (java.io.InputStream input = download.getInputStream();
+                     FileOutputStream output = new FileOutputStream(installerFile)) {
+                    byte[] buffer = new byte[32768];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                } finally {
+                    download.disconnect();
+                }
+                Uri installerUri = DocumentsContract.buildDocumentUri(
+                        activity.getString(R.string.storageProviderAuthorities), installerFile.getAbsolutePath());
+                activity.runOnUiThread(() -> {
+                    if (!activity.isFinishing()) Tools.launchModInstaller(activity, installerUri);
+                });
+            } catch (Exception error) {
+                activity.runOnUiThread(() -> {
+                    if (!activity.isFinishing()) Tools.showError(activity, error);
+                });
+            }
         });
-        applyHellyLayout(view, readHellyLayout());'''),
-    ('    private File getCurrentProfileDirectory() {',
+    }
+
+    private File getCurrentProfileDirectory() {',
      '''    private List<String> readHellyLayout() {
         SharedPreferences prefs = requireContext().getSharedPreferences("helly_layout", 0);
         String saved = prefs.getString("menu_order", "custom,install,logs,files");
@@ -197,12 +268,12 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
     ('        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);',
      """        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
         view.findViewById(R.id.settings_nav_button).setOnClickListener(v -> {
-            String[] options = {"Редактор раскладки", "Установить Fabric / мод", "Папка Minecraft", "Поделиться логами", "Профиль"};
+            String[] options = {"Раскладка управления", "Скачать Fabric", "Установить JAR-мод", "Открыть .minecraft", "Профиль"};
             new AlertDialog.Builder(requireContext()).setTitle("Настройки HellyLauncher").setItems(options, (dialog, which) -> {
-                if (which == 0) mCustomControlButton.performLongClick();
-                else if (which == 1) mInstallJarButton.performClick();
-                else if (which == 2) mOpenDirectoryButton.performClick();
-                else if (which == 3) mShareLogsButton.performClick();
+                if (which == 0) mCustomControlButton.performClick();
+                else if (which == 1) downloadFabricInstaller();
+                else if (which == 2) mInstallJarButton.performClick();
+                else if (which == 3) mOpenDirectoryButton.performClick();
                 else mEditProfileButton.performClick();
             }).show();
         });
@@ -288,7 +359,7 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
 ])
 
 
-# Local profiles can install Fabric/mod JAR files without Microsoft authentication.
+# Fabric installer is downloaded directly; arbitrary JARs remain available from the picker.
 patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java", [
     ("""        if (hasOnlineProfile()) {
             mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
@@ -297,7 +368,8 @@ patch("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFra
                 return true;
             });
         } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));""",
-     """        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+     """        mInstallJarButton.setText("Fabric / JAR");
+        mInstallJarButton.setOnClickListener(v -> showHellyInstallDialog());
         mInstallJarButton.setOnLongClickListener(v -> {
             runInstallerWithConfirmation(true);
             return true;
