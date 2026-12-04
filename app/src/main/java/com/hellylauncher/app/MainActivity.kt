@@ -229,7 +229,7 @@ private fun HellyLauncherApp() {
                             ) { Text("Установить Fabric в .minecraft") }
                             if (folderUri == null) Text("Сначала выбери папку .minecraft во вкладке «Файлы».", color = Color(0xFFFFCC80), fontSize = 12.sp)
                         }
-                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), progress = { progress }, color = Purple)
+                        if (loading) LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth(), color = Purple)
                         Text(message, color = Color.LightGray, fontSize = 12.sp)
                     }
                     "Моды" -> {
