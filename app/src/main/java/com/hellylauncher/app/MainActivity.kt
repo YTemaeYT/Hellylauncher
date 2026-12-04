@@ -1,5 +1,6 @@
 package com.hellylauncher.app
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -216,7 +217,7 @@ private fun HellyLauncherApp() {
                                     loading = true; progress = 0f; message = "Подготовка Fabric..."
                                     scope.launch {
                                         try {
-                                            installFabricProfile(context.contentResolver, folderUri!!, version, selectedFabric) { p, text ->
+                                            installFabricProfile(context, folderUri!!, version, selectedFabric) { p, text ->
                                                 progress = p; message = text
                                             }
                                             message = "Fabric $selectedFabric для Minecraft $version записан в .minecraft/versions."
@@ -376,14 +377,133 @@ private suspend fun loadFabricLoaders(gameVersion: String): List<FabricLoader> =
 }
 
 private suspend fun installFabricProfile(
-    resolver: android.content.ContentResolver,
+    context: Context,
     treeUri: Uri,
     gameVersion: String,
     loaderVersion: String,
     onProgress: (Float, String) -> Unit
 ) = withContext(Dispatchers.IO) {
-    val root = DocumentFile.fromTreeUri(resolver.let { /* keep resolver tied to app context */ null } ?: throw IllegalStateException("Нет доступа к папке"))
-    Unit
+    val root = DocumentFile.fromTreeUri(context, treeUri) ?: error("Не удалось открыть выбранную .minecraft")
+    if (!root.canWrite()) error("Нет разрешения на запись в выбранную папку")
+    onProgress(0.05f, "Получение списка версий Minecraft...")
+    val manifest = JSONObject(fetchTextBlocking("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
+    val entries = manifest.optJSONArray("versions") ?: JSONArray()
+    val entry = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }
+        .firstOrNull { it.optString("id") == gameVersion && it.optString("type") == "release" }
+        ?: error("Релиз Minecraft $gameVersion не найден")
+    val vanillaJsonText = fetchTextBlocking(entry.getString("url"))
+    val vanillaJson = JSONObject(vanillaJsonText)
+    onProgress(0.12f, "Сохранение профиля Minecraft...")
+    writeDocumentText(context, root, "versions/$gameVersion/$gameVersion.json", vanillaJsonText)
+    val clientUrl = vanillaJson.optJSONObject("downloads")?.optJSONObject("client")?.optString("url")
+    if (!clientUrl.isNullOrBlank()) {
+        downloadDocumentFile(context, root, "versions/$gameVersion/$gameVersion.jar", clientUrl, "application/java-archive")
+    }
+    val assetIndex = vanillaJson.optJSONObject("assetIndex")
+    if (assetIndex != null) {
+        val assetId = assetIndex.optString("id")
+        val assetUrl = assetIndex.optString("url")
+        if (assetId.isNotBlank() && assetUrl.isNotBlank()) {
+            writeDocumentText(context, root, "assets/indexes/$assetId.json", fetchTextBlocking(assetUrl))
+        }
+    }
+    onProgress(0.25f, "Загрузка библиотек Minecraft...")
+    downloadLibraries(context, root, vanillaJson.optJSONArray("libraries"), onProgress, 0.25f, 0.52f)
+    onProgress(0.55f, "Получение профиля Fabric...")
+    val profileUrl = "https://meta.fabricmc.net/v2/versions/loader/$gameVersion/$loaderVersion/profile/json"
+    val profileText = fetchTextBlocking(profileUrl)
+    val profile = JSONObject(profileText)
+    val profileId = profile.optString("id").ifBlank { "fabric-loader-$loaderVersion-$gameVersion" }
+    onProgress(0.62f, "Загрузка библиотек Fabric...")
+    downloadLibraries(context, root, profile.optJSONArray("libraries"), onProgress, 0.62f, 0.92f)
+    writeDocumentText(context, root, "versions/$profileId/$profileId.json", profileText)
+    ensureDocumentDirectory(root, "mods")
+    writeDocumentText(
+        context, root, ".hellylauncher/fabric-installed.json",
+        JSONObject().put("minecraft", gameVersion).put("loader", loaderVersion)
+            .put("profile", profileId).put("installedAt", System.currentTimeMillis()).toString(2)
+    )
+    onProgress(1f, "Профиль Fabric сохранён. Клиент и библиотеки загружены; игровые ресурсы и запуск требуют игрового движка.")
+}
+
+private fun downloadLibraries(
+    context: Context,
+    root: DocumentFile,
+    libraries: JSONArray?,
+    onProgress: (Float, String) -> Unit,
+    start: Float,
+    end: Float
+) {
+    if (libraries == null || libraries.length() == 0) return
+    val artifacts = mutableListOf<Pair<String, String>>()
+    for (i in 0 until libraries.length()) {
+        val lib = libraries.optJSONObject(i) ?: continue
+        val artifact = lib.optJSONObject("downloads")?.optJSONObject("artifact") ?: continue
+        val url = artifact.optString("url")
+        val path = artifact.optString("path")
+        if (url.isNotBlank() && path.isNotBlank()) artifacts.add(path to url)
+    }
+    artifacts.distinctBy { it.first }.forEachIndexed { index, item ->
+        val fraction = if (artifacts.isEmpty()) 1f else index.toFloat() / artifacts.size
+        onProgress(start + (end - start) * fraction, "Библиотеки: \${index + 1}/\${artifacts.length}")
+        downloadDocumentFile(context, root, "libraries/\${item.first}", item.second, "application/java-archive")
+    }
+}
+
+private fun ensureDocumentDirectory(root: DocumentFile, relativePath: String): DocumentFile {
+    var current = root
+    relativePath.split('/').filter { it.isNotBlank() }.forEach { segment ->
+        current = current.findFile(segment)?.takeIf { it.isDirectory }
+            ?: current.createDirectory(segment)
+            ?: error("Не удалось создать папку $segment")
+    }
+    return current
+}
+
+private fun documentFile(root: DocumentFile, relativePath: String, mime: String, overwrite: Boolean): DocumentFile {
+    val parts = relativePath.split('/').filter { it.isNotBlank() }
+    if (parts.isEmpty()) error("Пустой путь файла")
+    val parentPath = parts.dropLast(1).joinToString("/")
+    val parent = if (parentPath.isBlank()) root else ensureDocumentDirectory(root, parentPath)
+    val name = parts.last()
+    val existing = parent.findFile(name)
+    if (existing != null && existing.isFile) {
+        if (!overwrite) return existing
+        existing.delete()
+    }
+    return parent.createFile(mime, name) ?: error("Не удалось создать файл $relativePath")
+}
+
+private fun writeDocumentText(context: Context, root: DocumentFile, path: String, value: String) {
+    val file = documentFile(root, path, "application/json", true)
+    context.contentResolver.openOutputStream(file.uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+        it.write(value)
+    } ?: error("Не удалось записать $path")
+}
+
+private fun downloadDocumentFile(context: Context, root: DocumentFile, path: String, url: String, mime: String) {
+    val existing = findDocumentFile(root, path)
+    if (existing?.isFile == true && existing.length() > 0) return
+    val file = documentFile(root, path, mime, true)
+    val request = Request.Builder().url(url).header("User-Agent", "HellyLauncher/0.3").build()
+    http.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) error("Ошибка загрузки HTTP \${response.code}: $url")
+        val body = response.body ?: error("Пустой файл: $url")
+        context.contentResolver.openOutputStream(file.uri, "wt")?.use { output ->
+            body.byteStream().use { input -> input.copyTo(output) }
+        } ?: error("Не удалось записать $path")
+    }
+}
+
+private fun findDocumentFile(root: DocumentFile, relativePath: String): DocumentFile? {
+    val parts = relativePath.split('/').filter { it.isNotBlank() }
+    var current = root
+    parts.forEachIndexed { index, segment ->
+        val next = current.findFile(segment) ?: return null
+        if (index < parts.lastIndex && !next.isDirectory) return null
+        current = next
+    }
+    return current
 }
 
 private fun fetchTextBlocking(url: String): String {
