@@ -445,7 +445,7 @@ private fun downloadLibraries(
     }
     artifacts.distinctBy { it.first }.forEachIndexed { index, item ->
         val fraction = if (artifacts.isEmpty()) 1f else index.toFloat() / artifacts.size
-        onProgress(start + (end - start) * fraction, "Библиотеки: \${index + 1}/\${artifacts.length}")
+        onProgress(start + (end - start) * fraction, "Библиотеки: \${index + 1}/\${artifacts.size}")
         downloadDocumentFile(context, root, "libraries/\${item.first}", item.second, "application/java-archive")
     }
 }
