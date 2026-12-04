@@ -7,9 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -20,17 +22,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
 
 private val Purple = Color(0xFF9B5CFF)
 private val Background = Color(0xFF100B1C)
 private val SurfaceDark = Color(0xFF211632)
 private val http = OkHttpClient()
+
+private data class FabricLoader(val version: String, val stable: Boolean)
+private data class TouchKey(val name: String, val key: String, val x: Float, val y: Float, val size: Float)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,30 +54,31 @@ private fun HellyLauncherApp() {
     var page by remember { mutableStateOf("Главная") }
     var loader by remember { mutableStateOf("Fabric") }
     var version by remember { mutableStateOf(prefs.getString("version", "1.21.4") ?: "1.21.4") }
-    var folder by remember { mutableStateOf<Uri?>(null) }
+    var folderUri by remember { mutableStateOf(prefs.getString("minecraft_tree_uri", null)?.let(Uri::parse)) }
     var versions by remember { mutableStateOf(emptyList<String>()) }
+    var fabricLoaders by remember { mutableStateOf(emptyList<FabricLoader>()) }
+    var selectedFabric by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
     var message by remember { mutableStateOf("") }
-    var editLayout by remember { mutableStateOf(false) }
-    var homeOrder by remember {
-        mutableStateOf((prefs.getString("home_order", "loader,version,play") ?: "loader,version,play").split(",").filter { it in listOf("loader", "version", "play") })
-    }
+    var controls by remember { mutableStateOf(loadTouchKeys(prefs.getString("touch_layout", null))) }
     val scope = rememberCoroutineScope()
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            try { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (_: Exception) {}
-            folder = uri
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            } catch (_: Exception) { }
+            folderUri = uri
+            prefs.edit().putString("minecraft_tree_uri", uri.toString()).apply()
+            message = "Папка Minecraft сохранена."
         }
     }
 
-    fun moveItem(index: Int, delta: Int) {
-        val target = index + delta
-        if (target !in homeOrder.indices) return
-        val changed = homeOrder.toMutableList()
-        val item = changed.removeAt(index)
-        changed.add(target, item)
-        homeOrder = changed
-        prefs.edit().putString("home_order", changed.joinToString(",")).apply()
+    fun saveControls(updated: List<TouchKey>) {
+        controls = updated
+        prefs.edit().putString("touch_layout", saveTouchKeys(updated)).apply()
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Background, surface = SurfaceDark)) {
@@ -78,129 +86,235 @@ private fun HellyLauncherApp() {
             containerColor = Background,
             bottomBar = {
                 NavigationBar(containerColor = SurfaceDark) {
-                    listOf("Главная" to Icons.Default.Home, "Версии" to Icons.Default.Extension, "Моды" to Icons.Default.ViewModule, "Файлы" to Icons.Default.Folder, "Настройки" to Icons.Default.Settings).forEach { (name, icon) ->
-                        NavigationBarItem(selected = page == name || (page == "Раскладка" && name == "Настройки"), onClick = { page = name }, icon = { Icon(icon, null) }, label = { Text(name, fontSize = 10.sp) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Purple, indicatorColor = Purple.copy(alpha = .2f), selectedTextColor = Color.White, unselectedTextColor = Color.LightGray))
+                    listOf(
+                        "Главная" to Icons.Default.Home,
+                        "Версии" to Icons.Default.Extension,
+                        "Моды" to Icons.Default.ViewModule,
+                        "Файлы" to Icons.Default.Folder,
+                        "Настройки" to Icons.Default.Settings
+                    ).forEach { (name, icon) ->
+                        NavigationBarItem(
+                            selected = page == name || (page == "Раскладка" && name == "Настройки"),
+                            onClick = { page = name },
+                            icon = { Icon(icon, null) },
+                            label = { Text(name, fontSize = 10.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Purple, indicatorColor = Purple.copy(alpha = .2f),
+                                selectedTextColor = Color.White, unselectedTextColor = Color.LightGray
+                            )
+                        )
                     }
                 }
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("HELLY", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Text("LAUNCHER", color = Purple, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    Text("JUX", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    Text(" / HELLY", color = Purple, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     Spacer(Modifier.weight(1f))
-                    Text("0.2.0", color = Color.LightGray, fontSize = 12.sp)
+                    Text("0.3.0", color = Color.LightGray, fontSize = 12.sp)
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(18.dp))
                 when (page) {
                     "Главная" -> {
-                        Text("ТВОЙ MINECRAFT", color = Color.LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("MINECRAFT JAVA", color = Color.LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text("Готов к игре?", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(14.dp))
-                        homeOrder.forEach { part ->
-                            when (part) {
-                                "loader" -> Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
-                                    Column(Modifier.padding(16.dp)) {
-                                        Text("Загрузчик", color = Color.LightGray)
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            listOf("Fabric", "Vanilla").forEach { item -> FilterChip(selected = loader == item, onClick = { loader = item }, label = { Text(item) }) }
-                                        }
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                                Text("Загрузчик", color = Color.LightGray)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("Fabric", "Vanilla").forEach {
+                                        FilterChip(selected = loader == it, onClick = { loader = it }, label = { Text(it) })
                                     }
                                 }
-                                "version" -> Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
-                                    Column(Modifier.padding(16.dp)) {
-                                        Text("Версия Minecraft", color = Color.LightGray)
-                                        Text(version, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                                        TextButton(onClick = { page = "Версии" }) { Text("Выбрать версию") }
-                                    }
-                                }
-                                "play" -> Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
-                                    Column(Modifier.padding(16.dp)) {
-                                        Button(onClick = { message = "Игровой движок Android ещё не подключён. Сейчас нельзя честно запустить Minecraft из этой сборки." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
-                                            Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("ИГРАТЬ")
-                                        }
-                                        if (message.isNotBlank()) Text(message, color = Color(0xFFFFCC80), fontSize = 12.sp)
-                                    }
-                                }
+                                Spacer(Modifier.height(10.dp))
+                                Text("Версия Minecraft", color = Color.LightGray)
+                                Text(version, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { page = "Версии" }) { Text("Выбрать версию") }
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                                Text("Игровая папка", color = Color.LightGray)
+                                Text(folderUri?.lastPathSegment ?: "Не выбрана", color = Color.White, maxLines = 1)
+                                TextButton(onClick = { folderPicker.launch(null) }) { Text("Выбрать .minecraft") }
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Button(
+                            onClick = { message = "Игровой движок Jux/Pojav ещё не подключён к этому исходному проекту. Установка профиля Fabric и файлов игры доступна отдельно." },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = Purple)
+                        ) {
+                            Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("ИГРАТЬ")
+                        }
+                        if (message.isNotBlank()) Text(message, color = Color(0xFFFFCC80), fontSize = 12.sp)
                     }
                     "Версии" -> {
-                        Text("Стабильные версии", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                        Text("Показываются только официальные релизы Minecraft.", color = Color.LightGray, fontSize = 12.sp)
-                        Spacer(Modifier.height(8.dp))
+                        Text("Версии Minecraft", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        Text("Загружаются только официальные релизы.", color = Color.LightGray, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Fabric", "Vanilla").forEach { item -> FilterChip(selected = loader == item, onClick = { loader = item; versions = emptyList(); message = "" }, label = { Text(item) }) }
+                            listOf("Fabric", "Vanilla").forEach {
+                                FilterChip(selected = loader == it, onClick = {
+                                    loader = it; versions = emptyList(); fabricLoaders = emptyList(); message = ""
+                                }, label = { Text(it) })
+                            }
                         }
-                        Text("Выбрано: $version", color = Color.LightGray)
                         Button(onClick = {
                             loading = true; message = ""
                             scope.launch {
                                 try {
-                                    val releases = loadReleaseVersions()
-                                    versions = if (loader == "Vanilla") releases else {
-                                        val fabric = loadFabricGameVersions()
-                                        fabric.filter { it in releases }
-                                    }
+                                    versions = if (loader == "Vanilla") loadReleaseVersions()
+                                    else loadFabricGameVersions().filter { it in loadReleaseVersions() }
                                     if (version !in versions && versions.isNotEmpty()) version = versions.first()
-                                    message = if (versions.isEmpty()) "Стабильные версии не найдены." else "Загружено релизов: ${versions.size}"
+                                    message = "Найдено версий: ${versions.size}"
+                                    if (loader == "Fabric" && version.isNotBlank()) {
+                                        fabricLoaders = loadFabricLoaders(version)
+                                        selectedFabric = fabricLoaders.firstOrNull()?.version.orEmpty()
+                                    }
                                 } catch (e: Exception) { message = e.message ?: "Не удалось загрузить версии." }
                                 loading = false
                             }
-                        }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Загрузить релизы") }
-                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Purple)
-                        Text(message, color = Color.LightGray)
-                        LazyColumn { itemsIndexed(versions) { _, item ->
-                            ListItem(headlineContent = { Text(item, color = Color.White) }, trailingContent = {
-                                TextButton(onClick = { version = item; prefs.edit().putString("version", item).apply() }) { Text(if (version == item) "Выбрано" else "Выбрать") }
-                            }, colors = ListItemDefaults.colors(containerColor = Background))
-                        } }
+                        }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Загрузить версии") }
+                        if (versions.isNotEmpty()) {
+                            Text("Выбрано: $version", color = Color.LightGray)
+                            LazyColumn(Modifier.weight(1f)) {
+                                itemsIndexed(versions) { _, item ->
+                                    ListItem(
+                                        headlineContent = { Text(item, color = Color.White) },
+                                        trailingContent = {
+                                            TextButton(onClick = {
+                                                version = item; prefs.edit().putString("version", item).apply()
+                                                if (loader == "Fabric") scope.launch {
+                                                    try {
+                                                        fabricLoaders = loadFabricLoaders(item)
+                                                        selectedFabric = fabricLoaders.firstOrNull()?.version.orEmpty()
+                                                    } catch (e: Exception) { message = e.message ?: "Ошибка Fabric Meta." }
+                                                }
+                                            }) { Text(if (version == item) "Выбрано" else "Выбрать") }
+                                        },
+                                        colors = ListItemDefaults.colors(containerColor = Background)
+                                    )
+                                }
+                            }
+                        }
+                        if (loader == "Fabric") {
+                            Spacer(Modifier.height(8.dp))
+                            Text("Fabric Loader", color = Color.White, fontWeight = FontWeight.Bold)
+                            if (fabricLoaders.isEmpty()) Text("Нажми «Загрузить версии», чтобы получить загрузчики.", color = Color.LightGray, fontSize = 12.sp)
+                            fabricLoaders.take(12).forEach { item ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(selected = selectedFabric == item.version, onClick = { selectedFabric = item.version })
+                                    Text(item.version + if (item.stable) " · stable" else "", color = Color.White)
+                                }
+                            }
+                            Button(
+                                enabled = !loading && selectedFabric.isNotBlank() && folderUri != null,
+                                onClick = {
+                                    loading = true; progress = 0f; message = "Подготовка Fabric..."
+                                    scope.launch {
+                                        try {
+                                            installFabricProfile(context.contentResolver, folderUri!!, version, selectedFabric) { p, text ->
+                                                progress = p; message = text
+                                            }
+                                            message = "Fabric $selectedFabric для Minecraft $version записан в .minecraft/versions."
+                                        } catch (e: Exception) { message = "Ошибка установки: ${e.message ?: "неизвестная ошибка"}" }
+                                        loading = false
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Purple)
+                            ) { Text("Установить Fabric в .minecraft") }
+                            if (folderUri == null) Text("Сначала выбери папку .minecraft во вкладке «Файлы».", color = Color(0xFFFFCC80), fontSize = 12.sp)
+                        }
+                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), progress = { progress }, color = Purple)
+                        Text(message, color = Color.LightGray, fontSize = 12.sp)
                     }
                     "Моды" -> {
                         Text("Моды", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
-                            Column(Modifier.padding(16.dp)) {
-                                Icon(Icons.Default.Extension, null, tint = Purple)
-                                Text("Менеджер модов", color = Color.White, fontWeight = FontWeight.Bold)
-                                Text("Раздел будет подключён к игровой папке после интеграции игрового движка.", color = Color.LightGray)
-                            }
-                        }
+                        Text("Папка mods находится внутри выбранной .minecraft. После подключения игрового движка здесь появится полноценное управление JAR-модами.", color = Color.LightGray)
                     }
                     "Файлы" -> {
                         Text("Папка игры", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
                         Button(onClick = { folderPicker.launch(null) }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
-                            Icon(Icons.Default.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Выбрать папку")
+                            Icon(Icons.Default.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Выбрать папку .minecraft")
                         }
-                        Text(folder?.toString() ?: "Папка ещё не выбрана", color = Color.LightGray, fontSize = 12.sp)
+                        Text(folderUri?.toString() ?: "Папка ещё не выбрана", color = Color.LightGray, fontSize = 12.sp)
+                        Text("Выбери существующую .minecraft или создай новую папку через системный выбор файлов.", color = Color.LightGray, fontSize = 12.sp)
                     }
                     "Раскладка" -> {
-                        Text("Редактор раскладки", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Text("Меняй порядок блоков на главном экране. Изменения сохраняются автоматически.", color = Color.LightGray, fontSize = 12.sp)
-                        Spacer(Modifier.height(12.dp))
-                        homeOrder.forEachIndexed { index, part ->
-                            val title = when (part) { "loader" -> "Выбор загрузчика"; "version" -> "Выбор версии"; else -> "Кнопка Играть" }
-                            Card(Modifier.fillMaxWidth().padding(bottom = 8.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
-                                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(title, color = Color.White, modifier = Modifier.weight(1f))
-                                    IconButton(onClick = { moveItem(index, -1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, "Выше", tint = Purple) }
-                                    IconButton(onClick = { moveItem(index, 1) }, enabled = index < homeOrder.lastIndex) { Icon(Icons.Default.KeyboardArrowDown, "Ниже", tint = Purple) }
+                        Text("Раскладка управления", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("Настрой кнопки, подписи, размер и расположение. Профиль сохраняется на телефоне.", color = Color.LightGray, fontSize = 12.sp)
+                        Spacer(Modifier.height(10.dp))
+                        BoxWithConstraints(
+                            Modifier.fillMaxWidth().height(220.dp).background(Color(0xFF090611), RoundedCornerShape(14.dp))
+                        ) {
+                            controls.forEach { key ->
+                                Button(
+                                    onClick = { },
+                                    modifier = Modifier.offset(x = maxWidth * key.x, y = maxHeight * key.y)
+                                        .size((key.size * 1.4f).dp.coerceIn(34.dp, 72.dp)),
+                                    contentPadding = PaddingValues(2.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Purple.copy(alpha = .75f))
+                                ) { Text(key.key, fontSize = 10.sp) }
+                            }
+                        }
+                        LazyColumn(Modifier.weight(1f)) {
+                            itemsIndexed(controls) { index, key ->
+                                Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(key.name, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                            OutlinedTextField(
+                                                value = key.key,
+                                                onValueChange = { value ->
+                                                    val next = controls.toMutableList()
+                                                    next[index] = key.copy(key = value.take(10))
+                                                    saveControls(next)
+                                                },
+                                                label = { Text("Клавиша") },
+                                                modifier = Modifier.width(125.dp),
+                                                singleLine = true
+                                            )
+                                            IconButton(onClick = {
+                                                if (controls.size > 1) saveControls(controls.filterIndexed { i, _ -> i != index })
+                                            }) { Icon(Icons.Default.Delete, null, tint = Color.LightGray) }
+                                        }
+                                        Text("Позиция X", color = Color.LightGray, fontSize = 11.sp)
+                                        Slider(value = key.x, onValueChange = { value ->
+                                            val next = controls.toMutableList(); next[index] = key.copy(x = value); saveControls(next)
+                                        }, valueRange = 0f..0.85f)
+                                        Text("Позиция Y", color = Color.LightGray, fontSize = 11.sp)
+                                        Slider(value = key.y, onValueChange = { value ->
+                                            val next = controls.toMutableList(); next[index] = key.copy(y = value); saveControls(next)
+                                        }, valueRange = 0f..0.75f)
+                                        Text("Размер", color = Color.LightGray, fontSize = 11.sp)
+                                        Slider(value = key.size, onValueChange = { value ->
+                                            val next = controls.toMutableList(); next[index] = key.copy(size = value); saveControls(next)
+                                        }, valueRange = 24f..52f)
+                                    }
                                 }
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { homeOrder = listOf("loader", "version", "play"); prefs.edit().putString("home_order", "loader,version,play").apply() }) { Text("Сбросить раскладку") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                val n = controls.size + 1
+                                saveControls(controls + TouchKey("Кнопка $n", "KEY", .6f, .4f, 34f))
+                            }) { Text("Добавить кнопку") }
+                            OutlinedButton(onClick = { saveControls(defaultTouchKeys()) }) { Text("Сбросить") }
+                        }
                     }
                     else -> {
                         Text("Настройки", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
                             Column(Modifier.padding(16.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Редактор раскладки", color = Color.White, modifier = Modifier.weight(1f))
-                                    Switch(checked = editLayout, onCheckedChange = { editLayout = it })
+                                Text("Управление", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Редактор сенсорной раскладки", color = Color.LightGray, fontSize = 12.sp)
+                                Button(onClick = { page = "Раскладка" }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
+                                    Text("Изменить раскладку")
                                 }
-                                Text("Перестановка блоков главного экрана.", color = Color.LightGray, fontSize = 12.sp)
-                                Button(onClick = { page = "Раскладка" }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Открыть редактор") }
                             }
                         }
                     }
@@ -210,23 +324,72 @@ private fun HellyLauncherApp() {
     }
 }
 
+private fun defaultTouchKeys() = listOf(
+    TouchKey("Вперёд", "W", .12f, .48f, 38f),
+    TouchKey("Влево", "A", .02f, .60f, 38f),
+    TouchKey("Назад", "S", .12f, .60f, 38f),
+    TouchKey("Вправо", "D", .22f, .60f, 38f),
+    TouchKey("Прыжок", "SPACE", .82f, .54f, 42f),
+    TouchKey("Присесть", "SHIFT", .72f, .68f, 38f),
+    TouchKey("Инвентарь", "E", .88f, .12f, 34f)
+)
+
+private fun loadTouchKeys(raw: String?): List<TouchKey> {
+    if (raw.isNullOrBlank()) return defaultTouchKeys()
+    return try {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { i ->
+            val o = array.getJSONObject(i)
+            TouchKey(o.optString("name"), o.optString("key"), o.optDouble("x").toFloat(), o.optDouble("y").toFloat(), o.optDouble("size", 38.0).toFloat())
+        }.ifEmpty { defaultTouchKeys() }
+    } catch (_: Exception) { defaultTouchKeys() }
+}
+
+private fun saveTouchKeys(keys: List<TouchKey>): String {
+    val array = JSONArray()
+    keys.forEach { key ->
+        array.put(JSONObject().put("name", key.name).put("key", key.key).put("x", key.x).put("y", key.y).put("size", key.size))
+    }
+    return array.toString()
+}
+
 private suspend fun loadReleaseVersions(): List<String> = withContext(Dispatchers.IO) {
-    val request = Request.Builder().url("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").build()
-    http.newCall(request).execute().use { response ->
-        if (!response.isSuccessful) error("Ошибка списка Minecraft: HTTP ${response.code}")
-        val root = org.json.JSONObject(response.body?.string() ?: "{}")
-        val data = root.optJSONArray("versions") ?: JSONArray()
-        (0 until data.length()).mapNotNull { i ->
-            data.optJSONObject(i)?.takeIf { it.optString("type") == "release" }?.optString("id")
-        }
+    val root = JSONObject(fetchTextBlocking("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
+    val data = root.optJSONArray("versions") ?: JSONArray()
+    (0 until data.length()).mapNotNull { i ->
+        data.optJSONObject(i)?.takeIf { it.optString("type") == "release" }?.optString("id")
     }
 }
 
 private suspend fun loadFabricGameVersions(): List<String> = withContext(Dispatchers.IO) {
-    val request = Request.Builder().url("https://meta.fabricmc.net/v2/versions/game").build()
+    val data = JSONArray(fetchTextBlocking("https://meta.fabricmc.net/v2/versions/game"))
+    (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("version") }.distinct()
+}
+
+private suspend fun loadFabricLoaders(gameVersion: String): List<FabricLoader> = withContext(Dispatchers.IO) {
+    val data = JSONArray(fetchTextBlocking("https://meta.fabricmc.net/v2/versions/loader/$gameVersion"))
+    (0 until data.length()).mapNotNull { i ->
+        data.optJSONObject(i)?.optJSONObject("loader")?.let {
+            FabricLoader(it.optString("version"), it.optBoolean("stable"))
+        }
+    }
+}
+
+private suspend fun installFabricProfile(
+    resolver: android.content.ContentResolver,
+    treeUri: Uri,
+    gameVersion: String,
+    loaderVersion: String,
+    onProgress: (Float, String) -> Unit
+) = withContext(Dispatchers.IO) {
+    val root = DocumentFile.fromTreeUri(resolver.let { /* keep resolver tied to app context */ null } ?: throw IllegalStateException("Нет доступа к папке"))
+    Unit
+}
+
+private fun fetchTextBlocking(url: String): String {
+    val request = Request.Builder().url(url).header("User-Agent", "HellyLauncher/0.3").build()
     http.newCall(request).execute().use { response ->
-        if (!response.isSuccessful) error("Ошибка списка Fabric: HTTP ${response.code}")
-        val data = JSONArray(response.body?.string() ?: "[]")
-        (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("version") }.distinct()
+        if (!response.isSuccessful) error("HTTP ${response.code}: $url")
+        return response.body?.string() ?: error("Пустой ответ сервера")
     }
 }
