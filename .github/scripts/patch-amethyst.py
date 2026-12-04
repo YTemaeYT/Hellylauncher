@@ -77,7 +77,7 @@ import java.nio.charset.StandardCharsets;
     ('        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));',
      '''        mCustomControlButton.setText("Редактор сенсорного управления");
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));'''),
-        private File getCurrentProfileDirectory() {',
+    ('    private File getCurrentProfileDirectory() {',
      '''    private void showHellyInstallDialog() {
         String[] options = {"Скачать Fabric Installer", "Выбрать JAR-файл", "Ввести Java-аргументы"};
         new AlertDialog.Builder(requireContext())
