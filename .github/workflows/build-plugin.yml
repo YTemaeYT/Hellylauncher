@@ -2,7 +2,7 @@ name: Build OlympHunters JAR
 on:
   push:
     paths:
-      - 'OlympHunters_Source_1.21.4.zip'
+      - 'OlympHunters/**'
       - '.github/workflows/build-plugin.yml'
   workflow_dispatch:
 permissions:
@@ -19,11 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Extract project
-        run: unzip -q OlympHunters_Source_1.21.4.zip
       - name: Build plugin
         working-directory: OlympHunters
         run: gradle clean build
+      - name: Package resource pack
+        working-directory: OlympHunters/resourcepack
+        run: zip -qr ../../OlympHunters_ResourcePack_1.21.4.zip .
       - name: Upload JAR and resource pack
         uses: actions/upload-artifact@v4
         with:
