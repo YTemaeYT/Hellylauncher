@@ -4,9 +4,12 @@ main: ru.olymp.hunters.OlympHunters
 api-version: '1.21'
 commands:
   oh:
-    description: OlympHunters commands
+    description: OlympHunters player commands
     usage: /oh <stats|menu|rebirth|reload>
     aliases: [olymphunters]
+  hunt:
+    description: OlympHunters hunting system
+    usage: /hunt <stats|spawn|shop|rebirth|pets>
 permissions:
   olymp.hunters.admin:
     default: op
