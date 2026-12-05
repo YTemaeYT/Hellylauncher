@@ -1,0 +1,13 @@
+click:
+  cooldown-ms: 450
+progression:
+  level-base: 100
+  level-exponent: 1.65
+rebirth:
+  base-requirement: 100000
+  growth: 8.0
+hud:
+  enabled: true
+  refresh-ticks: 10
+storage:
+  sqlite-file: players.db
