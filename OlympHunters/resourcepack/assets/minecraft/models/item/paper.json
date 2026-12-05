@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "minecraft:item/paper" },
+  "overrides": [
+    { "predicate": { "custom_model_data": 9001 }, "model": "minecraft:item/olymphunters/goblin" },
+    { "predicate": { "custom_model_data": 9002 }, "model": "minecraft:item/olymphunters/orc" },
+    { "predicate": { "custom_model_data": 9003 }, "model": "minecraft:item/olymphunters/golem" },
+    { "predicate": { "custom_model_data": 9004 }, "model": "minecraft:item/olymphunters/demon" }
+  ]
+}
