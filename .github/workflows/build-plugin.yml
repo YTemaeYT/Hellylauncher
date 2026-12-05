@@ -22,6 +22,12 @@ jobs:
       - name: Build plugin
         working-directory: OlympHunters
         run: gradle clean build
+      - name: Restore resource pack textures
+        run: |
+          base64 -d OlympHunters/resourcepack/assets/olymphunters/textures/gui/hunter_panel.png.base64 > OlympHunters/resourcepack/assets/olymphunters/textures/gui/hunter_panel.png
+          base64 -d OlympHunters/resourcepack/assets/olymphunters/textures/font/spark.png.base64 > OlympHunters/resourcepack/assets/olymphunters/textures/font/spark.png
+          rm OlympHunters/resourcepack/assets/olymphunters/textures/gui/hunter_panel.png.base64
+          rm OlympHunters/resourcepack/assets/olymphunters/textures/font/spark.png.base64
       - name: Package resource pack
         working-directory: OlympHunters/resourcepack
         run: zip -qr ../../OlympHunters_ResourcePack_1.21.4.zip .
