@@ -1,0 +1,12 @@
+name: OlympHunters
+version: '${version}'
+main: ru.olymp.hunters.OlympHunters
+api-version: '1.21'
+commands:
+  oh:
+    description: OlympHunters commands
+    usage: /oh <stats|menu|rebirth|reload>
+    aliases: [olymphunters]
+permissions:
+  olymp.hunters.admin:
+    default: op
