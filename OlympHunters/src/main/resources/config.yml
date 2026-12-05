@@ -11,3 +11,8 @@ hud:
   refresh-ticks: 10
 storage:
   sqlite-file: players.db
+mobs:
+  respawn-ticks: 1
+  spawns: {}
+shop:
+  radius: 2.5
