@@ -1,0 +1,31 @@
+name: Build OlympHunters JAR
+on:
+  push:
+    paths:
+      - 'OlympHunters_Source_1.21.4.zip'
+      - '.github/workflows/build-plugin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Extract project
+        run: unzip -q OlympHunters_Source_1.21.4.zip
+      - name: Build plugin
+        working-directory: OlympHunters
+        run: gradle clean build
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: OlympHunters-Paper-1.21.4
+          path: OlympHunters/build/libs/*-all.jar
+          if-no-files-found: error
+          retention-days: 30
