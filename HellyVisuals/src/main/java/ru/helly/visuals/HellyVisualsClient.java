@@ -19,6 +19,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean betterNearEnabled = true;
     public static boolean armorHudEnabled = true;
     public static boolean saturationEnabled = false;
+    public static boolean pingHudEnabled = true;
+    public static boolean biomeHudEnabled = false;
+    public static boolean keystrokesEnabled = false;
     public static final int nearRange = 300;
     public static int theme = 0;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
@@ -74,6 +77,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
         if (betterNearEnabled) renderBetterNear(client, c, accent);
         if (armorHudEnabled) renderArmor(client, c, accent);
+        if (pingHudEnabled) renderPing(client, c, accent);
+        if (biomeHudEnabled) renderBiome(client, c, accent);
+        if (keystrokesEnabled) renderKeystrokes(client, c, accent);
         if (saturationEnabled) {
             float saturation = client.player.getHungerManager().getSaturationLevel();
             c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),
@@ -129,6 +135,44 @@ public final class HellyVisualsClient implements ClientModInitializer {
         }
     }
 
+    private static void renderPing(MinecraftClient client, DrawContext c, int accent) {
+        if (client.getNetworkHandler() == null) return;
+        var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        if (entry == null) return;
+        int ping = Math.max(0, entry.getLatency());
+        int x = 10, y = client.getWindow().getScaledHeight() - 62;
+        c.fill(x - 4, y - 3, x + 88, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x - 2, y + 13, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("PING  " + ping + " ms"), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderBiome(MinecraftClient client, DrawContext c, int accent) {
+        String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
+                .map(key -> key.getValue().toString()).orElse("unknown");
+        int x = 10, y = client.getWindow().getScaledHeight() - 77;
+        c.fill(x - 4, y - 3, x + 170, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x - 2, y + 13, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("BIOME  " + biome), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderKeystrokes(MinecraftClient client, DrawContext c, int accent) {
+        long window = client.getWindow().getHandle();
+        int x = 10, y = 66, size = 17, gap = 2;
+        drawKey(c, client, "W", x + size + gap, y, GLFW.GLFW_KEY_W, accent, window);
+        drawKey(c, client, "A", x, y + size + gap, GLFW.GLFW_KEY_A, accent, window);
+        drawKey(c, client, "S", x + size + gap, y + size + gap, GLFW.GLFW_KEY_S, accent, window);
+        drawKey(c, client, "D", x + (size + gap) * 2, y + size + gap, GLFW.GLFW_KEY_D, accent, window);
+        drawKey(c, client, "SP", x, y + (size + gap) * 2, GLFW.GLFW_KEY_SPACE, accent, window);
+        drawKey(c, client, "SH", x + size + gap, y + (size + gap) * 2, GLFW.GLFW_KEY_LEFT_SHIFT, accent, window);
+    }
+
+    private static void drawKey(DrawContext c, MinecraftClient client, String label, int x, int y, int key, int accent, long window) {
+        boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+        c.fill(x, y, x + 17, y + 17, down ? accent : 0xC0181D29);
+        int color = down ? 0xFF10131A : 0xFFE9EDF7;
+        int tx = x + (17 - client.textRenderer.getWidth(label)) / 2;
+        c.drawTextWithShadow(client.textRenderer, label, tx, y + 5, color);
+    }
     private static void renderArmor(MinecraftClient client, DrawContext c, int accent) {
         int x = 10;
         int y = client.getWindow().getScaledHeight() - 35;
