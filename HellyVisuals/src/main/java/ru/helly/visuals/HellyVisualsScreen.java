@@ -140,6 +140,11 @@ public final class HellyVisualsScreen extends Screen {
     }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1 && page == 0) {
+            int ry = y + 100;
+            if (insideRow(mx,my,x+128,ry)) { net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen(this,1,true)); return true; }
+            return true;
+        }
         if (button == 1 && page == 1) {
             int top = y + 96, bottom = y + h - 36;
             if (mx >= x + 128 && mx <= x + w - 9 && my >= top && my <= bottom) {
