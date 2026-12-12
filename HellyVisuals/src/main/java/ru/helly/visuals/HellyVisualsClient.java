@@ -464,6 +464,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (targetHudEnabled) HudLayout.draw(c,11,()->renderTargetHud(client,c,HudLayout.accent(11,accent)));
         if (saturationEnabled) HudLayout.draw(c,12,()->{
             float saturation = client.player.getHungerManager().getSaturationLevel();
+            c.fill(6,client.getWindow().getScaledHeight()-52,132,client.getWindow().getScaledHeight()-32,HudLayout.panel(12,0xB00B0E16));
             c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),10,client.getWindow().getScaledHeight()-48,HudLayout.accent(12,0xFFFFD18A));
         });
     }
@@ -633,6 +634,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     private static void renderKeystrokes(MinecraftClient client, DrawContext c, int accent) {
         long window = client.getWindow().getHandle();
         int x = 10, y = 66, size = 17, gap = 2;
+        c.fill(x-4,y-4,x+59,y+59,HudLayout.panel(5,0xB00B0E16));
         drawKey(c, client, "W", x + size + gap, y, GLFW.GLFW_KEY_W, accent, window);
         drawKey(c, client, "A", x, y + size + gap, GLFW.GLFW_KEY_A, accent, window);
         drawKey(c, client, "S", x + size + gap, y + size + gap, GLFW.GLFW_KEY_S, accent, window);
@@ -643,7 +645,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
     private static void drawKey(DrawContext c, MinecraftClient client, String label, int x, int y, int key, int accent, long window) {
         boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
-        c.fill(x, y, x + 17, y + 17, down ? accent : 0xC0181D29);
+        c.fill(x, y, x + 17, y + 17, down ? accent : HudLayout.panel(5,0xC0181D29));
         int color = down ? 0xFF10131A : 0xFFE9EDF7;
         int tx = x + (17 - client.textRenderer.getWidth(label)) / 2;
         c.drawTextWithShadow(client.textRenderer, label, tx, y + 5, color);
@@ -651,6 +653,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     private static void renderArmor(MinecraftClient client, DrawContext c, int accent) {
         int x = 10;
         int y = client.getWindow().getScaledHeight() - 35;
+        c.fill(x-4,y-40,x+132,y+13,HudLayout.panel(2,0xB00B0E16));
         int slot = 0;
         for (ItemStack stack : client.player.getInventory().armor) {
             if (stack.isEmpty()) { slot++; continue; }
