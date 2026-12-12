@@ -32,6 +32,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean zoomEnabled = true;
     public static boolean fullbrightEnabled = false;
     public static boolean itemAnimationEnabled = false;
+    public static int itemAnimationMode = 0;
     public static float zoomCurrent = 1.0f;
     private static final float ZOOM_FACTOR = 0.18f;
     public static float freelookYaw;
@@ -123,6 +124,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
             zoomEnabled = Boolean.parseBoolean(p.getProperty("zoomEnabled", "true"));
             fullbrightEnabled = Boolean.parseBoolean(p.getProperty("fullbrightEnabled", "false"));
             itemAnimationEnabled = Boolean.parseBoolean(p.getProperty("itemAnimationEnabled", "false"));
+            itemAnimationMode = Math.floorMod(Integer.parseInt(p.getProperty("itemAnimationMode", "0")), 3);
             armorHudEnabled = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
             saturationEnabled = Boolean.parseBoolean(p.getProperty("saturation", "false"));
             pingHudEnabled = Boolean.parseBoolean(p.getProperty("pingHud", "true"));
@@ -187,6 +189,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("zoomEnabled", Boolean.toString(zoomEnabled));
         p.setProperty("fullbrightEnabled", Boolean.toString(fullbrightEnabled));
         p.setProperty("itemAnimationEnabled", Boolean.toString(itemAnimationEnabled));
+        p.setProperty("itemAnimationMode", Integer.toString(itemAnimationMode));
         p.setProperty("armorHud", Boolean.toString(armorHudEnabled));
         p.setProperty("saturation", Boolean.toString(saturationEnabled));
         p.setProperty("pingHud", Boolean.toString(pingHudEnabled));

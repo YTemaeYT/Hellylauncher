@@ -118,7 +118,7 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "LANDING FX", "Dust ring when you land after a jump or fall", HellyVisualsClient.landingFxEnabled, mx, my);
             row(c, cx, rowY + 36, "WATER FX", "Bubbles and splashes while moving underwater", HellyVisualsClient.waterFxEnabled, mx, my);
             row(c, cx, rowY + 72, "MOVEMENT DUST", "Subtle ground dust while walking", HellyVisualsClient.movementDustEnabled, mx, my);
-            row(c, cx, rowY + 108, "ITEM ANIMATION", "Subtle animated sway for first-person items", HellyVisualsClient.itemAnimationEnabled, mx, my);
+            row(c, cx, rowY + 108, "ITEM ANIMATION", "Left click: toggle · Right click: cycle " + new String[]{"SOFT", "SPIN", "WAVE"}[Math.floorMod(HellyVisualsClient.itemAnimationMode, 3)], HellyVisualsClient.itemAnimationEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "CONFIG PROFILES", cx, y + 105, WHITE);
             c.drawTextWithShadow(textRenderer, "Tap a slot to load; right-click to save current settings", cx, y + 122, MUTED);

@@ -33,10 +33,28 @@ public abstract class HeldItemRendererMixin {
         }
         if (HellyVisualsClient.itemAnimationEnabled) {
             float phase = (player.age + tickProgress) * 0.10f;
-            float intensity = player.isUsingItem() ? 0.25f : 1.0f;
-            matrices.translate(0.0, Math.sin(phase) * 0.012f * intensity, 0.0);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.sin(phase) * 1.8f * intensity));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.cos(phase * 0.7f) * 0.8f * intensity));
+            float intensity = player.isUsingItem() ? 0.22f : 1.0f;
+            switch (Math.floorMod(HellyVisualsClient.itemAnimationMode, 3)) {
+                case 1 -> {
+                    matrices.translate(0.0, Math.sin(phase * 1.2f) * 0.018f * intensity, 0.0);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.sin(phase * 1.4f) * 7.0f * intensity));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) Math.cos(phase) * 2.2f * intensity));
+                }
+                case 2 -> {
+                    matrices.translate(Math.cos(phase * 0.8f) * 0.018f * intensity,
+                            Math.sin(phase * 1.6f) * 0.022f * intensity, 0.0);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) Math.sin(phase) * 5.0f * intensity));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.cos(phase * 0.7f) * 2.5f * intensity));
+                }
+                default -> {
+                    matrices.translate(0.0, Math.sin(phase) * 0.012f * intensity, 0.0);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.sin(phase) * 1.8f * intensity));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.cos(phase * 0.7f) * 0.8f * intensity));
+                }
+            }
+            float swing = (float) Math.sin(swingProgress * Math.PI);
+            matrices.translate(0.0, -swing * 0.025f, swing * 0.035f);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(swing * 5.0f));
         }
     }
 
