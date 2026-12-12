@@ -3,8 +3,17 @@
   "id": "hellyvisuals",
   "version": "${version}",
   "name": "HellyVisuals",
-  "description": "Customizable client-side visual effects and interface for Minecraft 1.21.4.",
+  "description": "Client-side visual interface and HUD for Minecraft 1.21.4.",
   "environment": "client",
-  "entrypoints": { "client": ["ru.helly.visuals.HellyVisualsClient"] },
-  "depends": { "fabricloader": "*", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": {
+    "client": ["ru.helly.visuals.HellyVisualsClient"]
+  },
+  "mixins": [
+    "hellyvisuals.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
 }
