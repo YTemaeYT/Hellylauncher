@@ -63,6 +63,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
     private static boolean hasLastPosition;
     public static final int nearRange = 300;
     public static int theme = 0;
+    public static int hudX = 10;
+    public static int hudY = 10;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
 
     private static boolean wasRightShiftDown;
@@ -117,6 +119,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
             speedometerEnabled = Boolean.parseBoolean(p.getProperty("speedometer", "false"));
             dayCounterEnabled = Boolean.parseBoolean(p.getProperty("dayCounter", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
+            hudX = Integer.parseInt(p.getProperty("hudX", "10"));
+            hudY = Integer.parseInt(p.getProperty("hudY", "10"));
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
         }
@@ -157,6 +161,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("speedometer", Boolean.toString(speedometerEnabled));
         p.setProperty("dayCounter", Boolean.toString(dayCounterEnabled));
         p.setProperty("theme", Integer.toString(theme));
+        p.setProperty("hudX", Integer.toString(hudX));
+        p.setProperty("hudY", Integer.toString(hudY));
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -366,7 +372,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static void renderHud(MinecraftClient client, DrawContext c) {
         if (client.player == null || client.world == null) return;
         int accent = THEMES[Math.floorMod(theme, THEMES.length)];
-        int x = 10, y = 10;
+        int x = hudX, y = hudY;
 
         if (hudEnabled) {
             c.fill(x - 5, y - 5, x + 150, y + 42, 0x990B0A12);
@@ -407,7 +413,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         int hours = (int) (time / 1000L);
         int minutes = (int) ((time % 1000L) * 60L / 1000L);
         String clock = String.format("%02d:%02d", hours, minutes);
-        int x = 10, y = 48;
+        int x = hudX, y = hudY + 52;
         c.fill(x - 4, y - 3, x + 72, y + 13, 0xB00B0E16);
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("TIME  " + clock), x, y, 0xFFE9EDF7);
@@ -415,7 +421,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
     private static void renderSpeedometer(MinecraftClient client, DrawContext c, int accent) {
         double speed = client.player.getVelocity().horizontalLength() * 20.0;
-        int x = 10, y = 66;
+        int x = hudX, y = hudY + 70;
         c.fill(x - 4, y - 3, x + 100, y + 13, 0xB00B0E16);
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("SPEED  %.2f m/s", speed)), x, y, 0xFFE9EDF7);
@@ -423,7 +429,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
     private static void renderDayCounter(MinecraftClient client, DrawContext c, int accent) {
         long day = Math.max(1L, client.world.getTimeOfDay() / 24000L + 1L);
-        int x = 10, y = 84;
+        int x = hudX, y = hudY + 88;
         c.fill(x - 4, y - 3, x + 82, y + 13, 0xB00B0E16);
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("DAY  " + day), x, y, 0xFFE9EDF7);
