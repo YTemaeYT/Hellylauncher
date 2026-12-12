@@ -47,6 +47,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean crystalHeldEnabled = false;
     public static boolean dropFxEnabled = false;
     public static boolean rareItemGlowEnabled = false;
+    public static boolean auroraEnabled = false;
+    public static boolean magicAtmosphereEnabled = false;
+    public static boolean rainFxEnabled = false;
+    public static boolean skyStarsEnabled = false;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
     private static boolean hasLastPosition;
@@ -95,6 +99,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
             crystalHeldEnabled = Boolean.parseBoolean(p.getProperty("crystalHeld", "false"));
             dropFxEnabled = Boolean.parseBoolean(p.getProperty("dropFx", "false"));
             rareItemGlowEnabled = Boolean.parseBoolean(p.getProperty("rareItemGlow", "false"));
+            auroraEnabled = Boolean.parseBoolean(p.getProperty("aurora", "false"));
+            magicAtmosphereEnabled = Boolean.parseBoolean(p.getProperty("magicAtmosphere", "false"));
+            rainFxEnabled = Boolean.parseBoolean(p.getProperty("rainFx", "false"));
+            skyStarsEnabled = Boolean.parseBoolean(p.getProperty("skyStars", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
@@ -125,6 +133,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("crystalHeld", Boolean.toString(crystalHeldEnabled));
         p.setProperty("dropFx", Boolean.toString(dropFxEnabled));
         p.setProperty("rareItemGlow", Boolean.toString(rareItemGlowEnabled));
+        p.setProperty("aurora", Boolean.toString(auroraEnabled));
+        p.setProperty("magicAtmosphere", Boolean.toString(magicAtmosphereEnabled));
+        p.setProperty("rainFx", Boolean.toString(rainFxEnabled));
+        p.setProperty("skyStars", Boolean.toString(skyStarsEnabled));
         p.setProperty("theme", Integer.toString(theme));
         Path path = configPath();
         try {
@@ -237,6 +249,33 @@ public final class HellyVisualsClient implements ClientModInitializer {
                 double a = fxTick * 0.07 + Math.PI * 2.0 * i / 4.0;
                 client.world.addParticle(ParticleTypes.ENCHANT, px + Math.cos(a) * 0.55, py + 0.9 + (i % 2) * 0.45, pz + Math.sin(a) * 0.55, 0, 0.04, 0);
             }
+        }
+        if (auroraEnabled && fxTick % 5 == 0) {
+            double phase = fxTick * 0.025;
+            for (int i = 0; i < 8; i++) {
+                double a = phase + Math.PI * 2.0 * i / 8.0;
+                double radius = 5.0 + Math.sin(phase + i * 0.7) * 1.2;
+                double height = 5.0 + Math.sin(phase * 1.4 + i) * 0.8;
+                client.world.addParticle(ParticleTypes.END_ROD, px + Math.cos(a) * radius, py + height, pz + Math.sin(a) * radius, 0, -0.008, 0);
+            }
+        }
+        if (magicAtmosphereEnabled && fxTick % 7 == 0) {
+            double a = fxTick * 0.04;
+            double radius = 2.2 + Math.sin(a * 1.8) * 0.4;
+            client.world.addParticle(ParticleTypes.WAX_ON, px + Math.cos(a) * radius, py + 1.2 + Math.sin(a * 2.0) * 0.7, pz + Math.sin(a) * radius, 0, 0.012, 0);
+            client.world.addParticle(ParticleTypes.ENCHANT, px - Math.cos(a) * radius, py + 0.7 + Math.cos(a * 1.7) * 0.5, pz - Math.sin(a) * radius, 0, 0.018, 0);
+        }
+        if (rainFxEnabled && client.world.isRaining() && fxTick % 3 == 0) {
+            for (int i = 0; i < 3; i++) {
+                double rx = px + (Math.random() - 0.5) * 8.0;
+                double rz = pz + (Math.random() - 0.5) * 8.0;
+                client.world.addParticle(ParticleTypes.DRIPPING_WATER, rx, py + 5.0 + Math.random() * 3.0, rz, 0, -0.12, 0);
+            }
+        }
+        if (skyStarsEnabled && fxTick % 10 == 0) {
+            double sx = px + (Math.random() - 0.5) * 16.0;
+            double sz = pz + (Math.random() - 0.5) * 16.0;
+            client.world.addParticle(ParticleTypes.END_ROD, sx, py + 10.0 + Math.random() * 3.0, sz, 0, 0.002, 0);
         }
         ItemStack held = player.getMainHandStack();
         if (crystalHeldEnabled && held.isOf(Items.END_CRYSTAL) && fxTick % 4 == 0) {
