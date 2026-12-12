@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.helly.visuals.HellyVisualsClient;
 
+/** First-person hand positioning plus a subtle, local-only idle item animation. */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
@@ -22,12 +23,21 @@ public abstract class HeldItemRendererMixin {
                                          VertexConsumerProvider vertexConsumers, int light,
                                          CallbackInfo ci) {
         matrices.push();
-        if (!HellyVisualsClient.customHandEnabled || item.isEmpty()) return;
-        matrices.translate(HellyVisualsClient.handOffsetX,
-                HellyVisualsClient.handOffsetY, HellyVisualsClient.handOffsetZ);
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(HellyVisualsClient.handRotation));
-        matrices.scale(HellyVisualsClient.handScale,
-                HellyVisualsClient.handScale, HellyVisualsClient.handScale);
+        if (item.isEmpty()) return;
+        if (HellyVisualsClient.customHandEnabled) {
+            matrices.translate(HellyVisualsClient.handOffsetX,
+                    HellyVisualsClient.handOffsetY, HellyVisualsClient.handOffsetZ);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(HellyVisualsClient.handRotation));
+            matrices.scale(HellyVisualsClient.handScale,
+                    HellyVisualsClient.handScale, HellyVisualsClient.handScale);
+        }
+        if (HellyVisualsClient.itemAnimationEnabled) {
+            float phase = (player.age + tickProgress) * 0.10f;
+            float intensity = player.isUsingItem() ? 0.25f : 1.0f;
+            matrices.translate(0.0, Math.sin(phase) * 0.012f * intensity, 0.0);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.sin(phase) * 1.8f * intensity));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.cos(phase * 0.7f) * 0.8f * intensity));
+        }
     }
 
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
