@@ -55,7 +55,7 @@ public final class HellyVisualsScreen extends Screen {
         if (page == 0 || page == 1) {
             int rowY = y + 100;
             if (page == 0) {
-                row(c, cx, rowY, "BETTER NEAR", "Nearby players, distance and health", HellyVisualsClient.betterNearEnabled, mx, my);
+                row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
                 row(c, cx, rowY + 43, "ARMOR HUD", "Armor durability on screen", HellyVisualsClient.armorHudEnabled, mx, my);
                 row(c, cx, rowY + 86, "SATURATION", "Show food saturation value", HellyVisualsClient.saturationEnabled, mx, my);
             } else {
@@ -65,7 +65,7 @@ public final class HellyVisualsScreen extends Screen {
             }
         } else if (page == 2) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
-            c.drawTextWithShadow(textRenderer, "BETTER NEAR RANGE: " + HellyVisualsClient.nearRange + " BLOCKS  (K)", cx, y + 205, MUTED);
+            c.drawTextWithShadow(textRenderer, "RADIUS: 300 BLOCKS  |  K: TOGGLE PLAYER LIST", cx, y + 205, MUTED);
             String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
             for (int i = 0; i < names.length; i++) {
                 int bx = cx + (i % 2) * 142;
