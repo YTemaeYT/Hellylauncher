@@ -119,10 +119,16 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY + 36, "WATER FX", "Bubbles and splashes while moving underwater", HellyVisualsClient.waterFxEnabled, mx, my);
             row(c, cx, rowY + 72, "MOVEMENT DUST", "Subtle ground dust while walking", HellyVisualsClient.movementDustEnabled, mx, my);
         } else {
-            c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
-            c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
-            c.drawTextWithShadow(textRenderer, "Fabric 1.21.4  •  Java 21", cx, y + 145, MUTED);
-            c.drawTextWithShadow(textRenderer, "Right Shift  /  Open and close", cx, y + 174, a);
+            c.drawTextWithShadow(textRenderer, "CONFIG PROFILES", cx, y + 105, WHITE);
+            c.drawTextWithShadow(textRenderer, "Tap a slot to load; right-click to save current settings", cx, y + 122, MUTED);
+            String[] profileNames = {"PROFILE 1", "PROFILE 2", "PROFILE 3"};
+            for (int i = 0; i < profileNames.length; i++) {
+                int bx = cx + i * 96;
+                c.fill(bx, y + 150, bx + 88, y + 180, PANEL);
+                c.drawTextWithShadow(textRenderer, profileNames[i], bx + 8, y + 161, a);
+            }
+            c.drawTextWithShadow(textRenderer, "Stored locally in config/hellyvisuals-profiles", cx, y + 202, MUTED);
+            c.drawTextWithShadow(textRenderer, "Right Shift  /  Open and close", cx, y + 224, a);
         }
 
         c.fill(x + 112, y + h - 29, x + w, y + h, 0xFF111722);
