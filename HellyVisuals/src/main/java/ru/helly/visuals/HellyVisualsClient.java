@@ -31,6 +31,11 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean wingsFxEnabled = false;
     public static boolean haloFxEnabled = false;
     public static boolean petCompanionEnabled = false;
+    public static boolean worldParticlesEnabled = false;
+    public static boolean starfallEnabled = false;
+    public static boolean portalFxEnabled = false;
+    public static boolean totemFxEnabled = false;
+    public static boolean enchantFxEnabled = false;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
     private static boolean hasLastPosition;
@@ -117,6 +122,35 @@ public final class HellyVisualsClient implements ClientModInitializer {
                 client.world.addParticle(ParticleTypes.WAX_ON,
                         px + Math.cos(angle) * 0.38, py + 2.18,
                         pz + Math.sin(angle) * 0.38, 0, 0.002, 0);
+            }
+        }
+        if (worldParticlesEnabled && fxTick % 8 == 0) {
+            double ox = (Math.random() - 0.5) * 9.0;
+            double oz = (Math.random() - 0.5) * 9.0;
+            client.world.addParticle(ParticleTypes.HAPPY_VILLAGER, px + ox, py + 0.4 + Math.random() * 1.8, pz + oz, 0, 0.006, 0);
+            client.world.addParticle(ParticleTypes.COMPOSTER, px - ox, py + 0.3 + Math.random() * 1.5, pz - oz, 0, 0.008, 0);
+        }
+        if (starfallEnabled && fxTick % 12 == 0) {
+            double sx = px + (Math.random() - 0.5) * 18.0;
+            double sz = pz + (Math.random() - 0.5) * 18.0;
+            double sy = py + 8.0 + Math.random() * 7.0;
+            client.world.addParticle(ParticleTypes.END_ROD, sx, sy, sz, 0.0, -0.22, 0.0);
+            client.world.addParticle(ParticleTypes.FIREWORK, sx, sy - 0.2, sz, 0.0, -0.18, 0.0);
+        }
+        if (portalFxEnabled && fxTick % 4 == 0) {
+            double angle = fxTick * 0.09;
+            for (int i = 0; i < 6; i++) {
+                double a = angle + Math.PI * 2.0 * i / 6.0;
+                client.world.addParticle(ParticleTypes.PORTAL, px + Math.cos(a) * 0.72, py + 0.55 + Math.sin(a * 2) * 0.25, pz + Math.sin(a) * 0.72, 0, 0.025, 0);
+            }
+        }
+        if (totemFxEnabled && fxTick % 16 == 0) {
+            client.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING, px, py + 1.0, pz, 0, 0.08, 0);
+        }
+        if (enchantFxEnabled && fxTick % 6 == 0) {
+            for (int i = 0; i < 4; i++) {
+                double a = fxTick * 0.07 + Math.PI * 2.0 * i / 4.0;
+                client.world.addParticle(ParticleTypes.ENCHANT, px + Math.cos(a) * 0.55, py + 0.9 + (i % 2) * 0.45, pz + Math.sin(a) * 0.55, 0, 0.04, 0);
             }
         }
         if (petCompanionEnabled && fxTick % 4 == 0) {
