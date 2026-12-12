@@ -191,7 +191,7 @@ public final class HellyVisualsScreen extends Screen {
                 case 8 -> HellyVisualsClient.worldClockEnabled = !HellyVisualsClient.worldClockEnabled;
                 case 9 -> HellyVisualsClient.speedometerEnabled = !HellyVisualsClient.speedometerEnabled;
                 case 10 -> HellyVisualsClient.dayCounterEnabled = !HellyVisualsClient.dayCounterEnabled;
-                case 11 -> { net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen()); return true; }
+                case 11 -> { net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen(this)); return true; }
                 case 12 -> { net.minecraft.client.MinecraftClient.getInstance().setScreen(new HandSettingsScreen(this)); return true; }
                 case 13 -> HellyVisualsClient.potionHudEnabled = !HellyVisualsClient.potionHudEnabled;
                 case 14 -> HellyVisualsClient.heldItemHudEnabled = !HellyVisualsClient.heldItemHudEnabled;
