@@ -48,26 +48,35 @@ public abstract class CosmeticRenderMixin {
         float sg = ((secondary >> 8) & 255) / 255.0f;
         float sb = (secondary & 255) / 255.0f;
 
-        VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugFilledBox());
         matrices.push();
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - playerState.bodyYaw));
-        matrices.translate(0.0, 1.38, 0.12);
+        try {
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - playerState.bodyYaw));
+            matrices.translate(0.0, 1.38, 0.12);
+            VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugFilledBox());
 
-        if (HellyVisualsClient.orbitCrystalsEnabled) {
-            renderOrbitShards(matrices, vertices, playerState.age, ar, ag, ab, light);
+            if (HellyVisualsClient.orbitCrystalsEnabled) {
+                renderOrbitShards(matrices, vertices, playerState.age, ar, ag, ab, light);
+            }
+            if (HellyVisualsClient.wingsFxEnabled) {
+                VertexConsumer featherTexture = consumers.getBuffer(RenderLayer.getEntityCutout(Identifier.ofVanilla("textures/entity/elytra.png")));
+                renderWing(matrices, featherTexture, -1, playerState.age, ar, ag, ab, light);
+                renderWing(matrices, featherTexture, 1, playerState.age, ar, ag, ab, light);
+            }
+            if (HellyVisualsClient.haloFxEnabled) {
+                renderHalo(matrices, vertices, playerState.age, ar, ag, ab, light);
+            }
+            if (HellyVisualsClient.petCompanionEnabled) {
+                renderPet(matrices, vertices, playerState.age, ar, ag, ab, sr, sg, sb, light);
+            }
+        } catch (RuntimeException cosmeticRenderFailure) {
+            HellyVisualsClient.wingsFxEnabled = false;
+            HellyVisualsClient.haloFxEnabled = false;
+            HellyVisualsClient.petCompanionEnabled = false;
+            HellyVisualsClient.orbitCrystalsEnabled = false;
+            HellyVisualsClient.saveConfig();
+        } finally {
+            matrices.pop();
         }
-        if (HellyVisualsClient.wingsFxEnabled) {
-            VertexConsumer featherTexture = consumers.getBuffer(RenderLayer.getEntityCutout(Identifier.ofVanilla("textures/entity/elytra.png")));
-            renderWing(matrices, featherTexture, -1, playerState.age, ar, ag, ab, light);
-            renderWing(matrices, featherTexture, 1, playerState.age, ar, ag, ab, light);
-        }
-        if (HellyVisualsClient.haloFxEnabled) {
-            renderHalo(matrices, vertices, playerState.age, ar, ag, ab, light);
-        }
-        if (HellyVisualsClient.petCompanionEnabled) {
-            renderPet(matrices, vertices, playerState.age, ar, ag, ab, sr, sg, sb, light);
-        }
-        matrices.pop();
     }
 
     private static void renderOrbitShards(MatrixStack matrices, VertexConsumer vertices, float age,
