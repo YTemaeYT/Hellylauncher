@@ -55,16 +55,17 @@ public final class HellyVisualsScreen extends Screen {
         if (page == 0 || page == 1) {
             int rowY = y + 100;
             if (page == 0) {
-                row(c, cx, rowY, "HUD PANEL", "FPS and live player information", HellyVisualsClient.hudEnabled, mx, my);
-                row(c, cx, rowY + 43, "COORDINATES", "Position displayed on screen", HellyVisualsClient.coordinatesEnabled, mx, my);
-                row(c, cx, rowY + 86, "DIRECTION", "Compass heading indicator", HellyVisualsClient.compassEnabled, mx, my);
+                row(c, cx, rowY, "BETTER NEAR", "Nearby players, distance and health", HellyVisualsClient.betterNearEnabled, mx, my);
+                row(c, cx, rowY + 43, "ARMOR HUD", "Armor durability on screen", HellyVisualsClient.armorHudEnabled, mx, my);
+                row(c, cx, rowY + 86, "SATURATION", "Show food saturation value", HellyVisualsClient.saturationEnabled, mx, my);
             } else {
-                row(c, cx, rowY, "FPS DISPLAY", "Part of the HUD panel", HellyVisualsClient.hudEnabled, mx, my);
-                row(c, cx, rowY + 43, "POSITION", "Show or hide XYZ coordinates", HellyVisualsClient.coordinatesEnabled, mx, my);
+                row(c, cx, rowY, "HUD PANEL", "FPS and player information", HellyVisualsClient.hudEnabled, mx, my);
+                row(c, cx, rowY + 43, "COORDINATES", "Show or hide XYZ coordinates", HellyVisualsClient.coordinatesEnabled, mx, my);
                 row(c, cx, rowY + 86, "COMPASS", "Show or hide facing direction", HellyVisualsClient.compassEnabled, mx, my);
             }
         } else if (page == 2) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
+            c.drawTextWithShadow(textRenderer, "BETTER NEAR RANGE: " + HellyVisualsClient.nearRange + " BLOCKS  (K)", cx, y + 205, MUTED);
             String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
             for (int i = 0; i < names.length; i++) {
                 int bx = cx + (i % 2) * 142;
@@ -106,9 +107,17 @@ public final class HellyVisualsScreen extends Screen {
         int cx = x + 128;
         if (page == 0 || page == 1) {
             int ry = y + 100;
-            if (insideRow(mx, my, cx, ry)) HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
-            else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
-            else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
+            if (page == 0) {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
+                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.armorHudEnabled = !HellyVisualsClient.armorHudEnabled;
+                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.saturationEnabled = !HellyVisualsClient.saturationEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
+                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
+                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
+                else return super.mouseClicked(mx, my, button);
+            }
             else return super.mouseClicked(mx, my, button);
             return true;
         }
