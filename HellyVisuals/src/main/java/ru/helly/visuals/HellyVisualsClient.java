@@ -5,6 +5,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.item.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
@@ -57,6 +59,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean worldClockEnabled = false;
     public static boolean speedometerEnabled = false;
     public static boolean dayCounterEnabled = false;
+    public static boolean potionHudEnabled = false;
+    public static boolean heldItemHudEnabled = false;
+    public static boolean targetHudEnabled = false;
     private static boolean wasOnGround = true;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
@@ -126,6 +131,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
             worldClockEnabled = Boolean.parseBoolean(p.getProperty("worldClock", "false"));
             speedometerEnabled = Boolean.parseBoolean(p.getProperty("speedometer", "false"));
             dayCounterEnabled = Boolean.parseBoolean(p.getProperty("dayCounter", "false"));
+            potionHudEnabled = Boolean.parseBoolean(p.getProperty("potionHud", "false"));
+            heldItemHudEnabled = Boolean.parseBoolean(p.getProperty("heldItemHud", "false"));
+            targetHudEnabled = Boolean.parseBoolean(p.getProperty("targetHud", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
             hudX = Integer.parseInt(p.getProperty("hudX", "10"));
             hudY = Integer.parseInt(p.getProperty("hudY", "10"));
@@ -176,6 +184,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("worldClock", Boolean.toString(worldClockEnabled));
         p.setProperty("speedometer", Boolean.toString(speedometerEnabled));
         p.setProperty("dayCounter", Boolean.toString(dayCounterEnabled));
+        p.setProperty("potionHud", Boolean.toString(potionHudEnabled));
+        p.setProperty("heldItemHud", Boolean.toString(heldItemHudEnabled));
+        p.setProperty("targetHud", Boolean.toString(targetHudEnabled));
         p.setProperty("theme", Integer.toString(theme));
         p.setProperty("hudX", Integer.toString(hudX));
         p.setProperty("hudY", Integer.toString(hudY));
@@ -454,6 +465,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (worldClockEnabled) renderWorldClock(client, c, accent);
         if (speedometerEnabled) renderSpeedometer(client, c, accent);
         if (dayCounterEnabled) renderDayCounter(client, c, accent);
+        if (potionHudEnabled) renderPotionHud(client, c, accent);
+        if (heldItemHudEnabled) renderHeldItemHud(client, c, accent);
+        if (targetHudEnabled) renderTargetHud(client, c, accent);
         if (saturationEnabled) {
             float saturation = client.player.getHungerManager().getSaturationLevel();
             c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),
@@ -461,6 +475,73 @@ public final class HellyVisualsClient implements ClientModInitializer {
         }
     }
 
+
+    private static void renderPotionHud(MinecraftClient client, DrawContext c, int accent) {
+        var effects = client.player.getStatusEffects();
+        if (effects.isEmpty()) return;
+        int x = 10, y = 12;
+        int width = 150, height = 8 + Math.min(8, effects.size()) * 14;
+        c.fill(x, y, x + width, y + height, 0xC00B0E16);
+        c.fill(x, y, x + width, y + 2, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("EFFECTS"), x + 5, y + 5, accent);
+        int row = 0;
+        for (var effect : effects) {
+            if (row >= 8) break;
+            String name = effect.getEffectType().value().getName().getString();
+            String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
+            int seconds = Math.max(0, effect.getDuration() / 20);
+            String time = String.format("%d:%02d", seconds / 60, seconds % 60);
+            c.drawTextWithShadow(client.textRenderer, Text.literal(name + level), x + 5, y + 18 + row * 14, 0xFFE9EDF7);
+            int tx = x + width - 5 - client.textRenderer.getWidth(time);
+            c.drawTextWithShadow(client.textRenderer, Text.literal(time), tx, y + 18 + row * 14, 0xFFB7C0D0);
+            row++;
+        }
+    }
+
+    private static void renderHeldItemHud(MinecraftClient client, DrawContext c, int accent) {
+        ItemStack main = client.player.getMainHandStack();
+        ItemStack off = client.player.getOffHandStack();
+        int x = 10, y = client.getWindow().getScaledHeight() - 98;
+        c.fill(x - 4, y - 4, x + 158, y + 35, 0xC00B0E16);
+        c.fill(x - 4, y - 4, x - 2, y + 35, accent);
+        drawItemDurability(client, c, main, x, y, "MAIN");
+        drawItemDurability(client, c, off, x, y + 17, "OFF");
+    }
+
+    private static void drawItemDurability(MinecraftClient client, DrawContext c, ItemStack stack, int x, int y, String hand) {
+        String label = hand + "  " + (stack.isEmpty() ? "Empty" : stack.getName().getString());
+        int color = 0xFFE9EDF7;
+        if (!stack.isEmpty() && stack.isDamageable()) {
+            int remaining = stack.getMaxDamage() - stack.getDamage();
+            int percent = Math.round(remaining * 100.0f / Math.max(1, stack.getMaxDamage()));
+            label += "  " + percent + "%";
+            if (percent <= 20) color = 0xFFFF7777;
+            else if (percent <= 50) color = 0xFFFFD18A;
+        }
+        if (client.textRenderer.getWidth(label) > 154) {
+            while (label.length() > 4 && client.textRenderer.getWidth(label + "...") > 154) label = label.substring(0, label.length() - 1);
+            label += "...";
+        }
+        c.drawTextWithShadow(client.textRenderer, Text.literal(label), x, y, color);
+    }
+
+    private static void renderTargetHud(MinecraftClient client, DrawContext c, int accent) {
+        if (!(client.crosshairTarget instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)
+                || target == client.player || !target.isAlive()) return;
+        int x = (client.getWindow().getScaledWidth() - 166) / 2;
+        int y = 12;
+        float health = Math.max(0.0f, target.getHealth());
+        float maxHealth = Math.max(1.0f, target.getMaxHealth());
+        float ratio = Math.max(0.0f, Math.min(1.0f, health / maxHealth));
+        c.fill(x, y, x + 166, y + 39, 0xD00B0E16);
+        c.fill(x, y, x + 166, y + 2, accent);
+        String name = target.getName().getString();
+        c.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 7, y + 7, 0xFFFFFFFF);
+        String hp = String.format("%.1f / %.1f HP", health, maxHealth);
+        c.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 7, y + 21, 0xFFE9EDF7);
+        c.fill(x + 7, y + 33, x + 159, y + 36, 0xFF303849);
+        c.fill(x + 7, y + 33, x + 7 + Math.round(152 * ratio), y + 36, ratio <= 0.25f ? 0xFFFF6666 : 0xFF62D69B);
+    }
 
     private static void renderWorldClock(MinecraftClient client, DrawContext c, int accent) {
         long time = Math.floorMod(client.world.getTimeOfDay() + 6000L, 24000L);
