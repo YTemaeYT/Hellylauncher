@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
-    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "INFO"};
+    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "INFO"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -93,10 +93,6 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "WORLD PARTICLES", "Ambient particles around the player", HellyVisualsClient.worldParticlesEnabled, mx, my);
             row(c, cx, rowY + 43, "STARFALL", "Falling star trails around you", HellyVisualsClient.starfallEnabled, mx, my);
             row(c, cx, rowY + 72, "PORTAL FX", "Rotating portal particle ring", HellyVisualsClient.portalFxEnabled, mx, my);
-            row(c, cx, rowY + 108, "AURORA", "Moving aurora-like particle ribbons overhead", HellyVisualsClient.auroraEnabled, mx, my);
-            row(c, cx, rowY + 144, "MAGIC ATMOSPHERE", "Floating magical motes around the player", HellyVisualsClient.magicAtmosphereEnabled, mx, my);
-            row(c, cx, rowY + 180, "RAIN FX", "Extra rain drops while the world is raining", HellyVisualsClient.rainFxEnabled, mx, my);
-            row(c, cx, rowY + 216, "SKY STARS", "Subtle floating star particles above you", HellyVisualsClient.skyStarsEnabled, mx, my);
         } else if (page == 6) {
             int rowY = y + 100;
             row(c, cx, rowY, "TOTEM FX", "Totem particle pulse around you", HellyVisualsClient.totemFxEnabled, mx, my);
@@ -104,6 +100,12 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY + 72, "CRYSTAL HELD", "Animated aura while holding an end crystal", HellyVisualsClient.crystalHeldEnabled, mx, my);
             row(c, cx, rowY + 108, "DROP FX", "Particles around dropped items nearby", HellyVisualsClient.dropFxEnabled, mx, my);
             row(c, cx, rowY + 144, "RARE ITEM GLOW", "Extra particles for enchanted held items", HellyVisualsClient.rareItemGlowEnabled, mx, my);
+        } else if (page == 7) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "AURORA", "Moving aurora-like particle ribbons overhead", HellyVisualsClient.auroraEnabled, mx, my);
+            row(c, cx, rowY + 36, "MAGIC ATMOSPHERE", "Floating magical motes around the player", HellyVisualsClient.magicAtmosphereEnabled, mx, my);
+            row(c, cx, rowY + 72, "RAIN FX", "Extra rain drops while the world is raining", HellyVisualsClient.rainFxEnabled, mx, my);
+            row(c, cx, rowY + 108, "SKY STARS", "Subtle floating star particles above you", HellyVisualsClient.skyStarsEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -134,7 +136,7 @@ public final class HellyVisualsScreen extends Screen {
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
-        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6) {
+        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6 || page == 7) {
             int ry = y + 100;
             if (page == 0) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
@@ -168,12 +170,18 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 180)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 216)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
                 else return super.mouseClicked(mx, my, button);
-            } else {
+            } else if (page == 6) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.crystalHeldEnabled = !HellyVisualsClient.crystalHeldEnabled;
                 else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.dropFxEnabled = !HellyVisualsClient.dropFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.rareItemGlowEnabled = !HellyVisualsClient.rareItemGlowEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else if (page == 7) {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.auroraEnabled = !HellyVisualsClient.auroraEnabled;
+                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
+                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             HellyVisualsClient.saveConfig();
