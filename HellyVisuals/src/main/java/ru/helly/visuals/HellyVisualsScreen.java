@@ -58,9 +58,9 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
             row(c, cx, rowY + 43, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
         } else if (page == 1) {
-            String[] labels = {"HUD PANEL", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER"};
-            String[] hints = {"FPS and player information", "Show or hide XYZ coordinates", "Facing direction indicator", "Armor durability on screen", "Food saturation value", "Network latency in milliseconds", "Current biome identifier", "Live WASD, Space and Shift display", "In-game time", "Horizontal movement speed", "Current Minecraft world day"};
-            boolean[] enabled = {HellyVisualsClient.hudEnabled, HellyVisualsClient.coordinatesEnabled, HellyVisualsClient.compassEnabled, HellyVisualsClient.armorHudEnabled, HellyVisualsClient.saturationEnabled, HellyVisualsClient.pingHudEnabled, HellyVisualsClient.biomeHudEnabled, HellyVisualsClient.keystrokesEnabled, HellyVisualsClient.worldClockEnabled, HellyVisualsClient.speedometerEnabled, HellyVisualsClient.dayCounterEnabled};
+            String[] labels = {"HUD PANEL", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER", "HUD DESIGNER"};
+            String[] hints = {"FPS and player information", "Show or hide XYZ coordinates", "Facing direction indicator", "Armor durability on screen", "Food saturation value", "Network latency in milliseconds", "Current biome identifier", "Live WASD, Space and Shift display", "In-game time", "Horizontal movement speed", "Current Minecraft world day", "Drag and position HUD elements on screen"};
+            boolean[] enabled = {HellyVisualsClient.hudEnabled, HellyVisualsClient.coordinatesEnabled, HellyVisualsClient.compassEnabled, HellyVisualsClient.armorHudEnabled, HellyVisualsClient.saturationEnabled, HellyVisualsClient.pingHudEnabled, HellyVisualsClient.biomeHudEnabled, HellyVisualsClient.keystrokesEnabled, HellyVisualsClient.worldClockEnabled, HellyVisualsClient.speedometerEnabled, HellyVisualsClient.dayCounterEnabled, true};
             int top = y + 96, bottom = y + h - 36;
             c.enableScissor(cx, top, x + w - 9, bottom);
             for (int i = 0; i < labels.length; i++) row(c, cx, top + i * 34 - interfaceScroll, labels[i], hints[i], enabled[i], mx, my);
@@ -162,6 +162,7 @@ public final class HellyVisualsScreen extends Screen {
                 case 8 -> HellyVisualsClient.worldClockEnabled = !HellyVisualsClient.worldClockEnabled;
                 case 9 -> HellyVisualsClient.speedometerEnabled = !HellyVisualsClient.speedometerEnabled;
                 case 10 -> HellyVisualsClient.dayCounterEnabled = !HellyVisualsClient.dayCounterEnabled;
+                case 11 -> { net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen()); return true; }
                 default -> { return super.mouseClicked(mx, my, button); }
             }
             HellyVisualsClient.saveConfig();
@@ -217,7 +218,7 @@ public final class HellyVisualsScreen extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (page == 1 && mouseX >= x + 112 && mouseY >= y + 90 && mouseY <= y + h - 30) {
-            interfaceScroll = Math.max(0, Math.min(11 * 34 - (h - 132), interfaceScroll - (int) (verticalAmount * 28)));
+            interfaceScroll = Math.max(0, Math.min(12 * 34 - (h - 132), interfaceScroll - (int) (verticalAmount * 28)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
