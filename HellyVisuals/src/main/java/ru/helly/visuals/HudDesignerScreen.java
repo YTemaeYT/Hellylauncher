@@ -7,13 +7,14 @@ import org.lwjgl.glfw.GLFW;
 
 /** Visual editor: drag any widget independently; right-click opens its settings. */
 public final class HudDesignerScreen extends Screen {
+    private final net.minecraft.client.gui.screen.Screen parent;
     private int selected = 0;
     private boolean dragging = false;
     private int grabX, grabY;
     private boolean settingsOpen = false;
     private static final int CARD_W=118, CARD_H=20;
 
-    public HudDesignerScreen(){ super(Text.literal("HellyVisuals HUD Editor")); }
+    public HudDesignerScreen(net.minecraft.client.gui.screen.Screen parent){ super(Text.literal("HellyVisuals HUD Editor")); this.parent=parent; }
 
     private int baseX(int id){
         int sw=width, sh=height;
@@ -30,7 +31,7 @@ public final class HudDesignerScreen extends Screen {
         int sh=height;
         return switch(id){
             case 1,9,11 -> 12;
-            case 2 -> sh-80;
+            case 2 -> sh-35;
             case 3 -> sh-62;
             case 4 -> sh-77;
             case 5 -> 66;
@@ -61,16 +62,17 @@ public final class HudDesignerScreen extends Screen {
             c.drawTextWithShadow(textRenderer,HudLayout.NAMES[i],x+5,y+7,active?0xFFFFFFFF:0xFFD8DFEA);
         }
         c.fill(10,height-38,width-10,height-10,0xF20F1520);
-        c.drawTextWithShadow(textRenderer,"SELECTED: "+HudLayout.NAMES[selected]+"   SCALE "+Math.round(HudLayout.SCALE[selected]*100)+"%   OPACITY "+HudLayout.ALPHA[selected]+"%",18,height-28,accent);
+        c.drawTextWithShadow(textRenderer,"SELECTED: "+HudLayout.NAMES[selected]+"   SCALE "+Math.round(HudLayout.SCALE[selected]*100)+"%   OPACITY "+HudLayout.ALPHA[selected]+"%",18,height-28,HudLayout.accent(selected,accent));
         c.fill(width-90,height-38,width-10,height-10,accent);
         c.drawTextWithShadow(textRenderer,"DONE",width-65,height-28,0xFF10131A);
         if(settingsOpen){
-            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-43);
-            c.fill(x,y,x+184,y+86,0xF20B0E16); c.fill(x,y,x+184,y+2,accent);
-            c.drawTextWithShadow(textRenderer,"WIDGET SETTINGS",x+8,y+9,accent);
+            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-53);
+            c.fill(x,y,x+184,y+106,0xF20B0E16); c.fill(x,y,x+184,y+2,HudLayout.accent(selected,accent));
+            c.drawTextWithShadow(textRenderer,"WIDGET SETTINGS",x+8,y+9,HudLayout.accent(selected,accent));
             c.drawTextWithShadow(textRenderer,"SCALE  -     +",x+8,y+27,0xFFFFFFFF);
             c.drawTextWithShadow(textRenderer,"OPACITY  -     +",x+8,y+44,0xFFFFFFFF);
-            c.drawTextWithShadow(textRenderer,"RESET POSITION",x+8,y+63,0xFFB7C0D0);
+            c.drawTextWithShadow(textRenderer,"COLOR  ◀ CYCLE  /  RESET ▶",x+8,y+63,0xFFB7C0D0);
+            c.drawTextWithShadow(textRenderer,"RESET POSITION",x+8,y+84,0xFFB7C0D0);
         }
         super.render(c,mx,my,delta);
     }
@@ -86,7 +88,7 @@ public final class HudDesignerScreen extends Screen {
         }
         if(button!=0)return super.mouseClicked(mx,my,button);
         if(settingsOpen){
-            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-43);
+            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-53);
             if(mx>=x&&mx<=x+184&&my>=y+20&&my<=y+39){
                 if(mx<x+96)HudLayout.SCALE[selected]=Math.max(.5f,HudLayout.SCALE[selected]-.05f);
                 else HudLayout.SCALE[selected]=Math.min(2f,HudLayout.SCALE[selected]+.05f);
@@ -97,13 +99,18 @@ public final class HudDesignerScreen extends Screen {
                 else HudLayout.ALPHA[selected]=Math.min(100,HudLayout.ALPHA[selected]+10);
                 HudLayout.save(); return true;
             }
-            if(mx>=x&&mx<=x+184&&my>=y+58&&my<=y+82){
-                HudLayout.DX[selected]=0;HudLayout.DY[selected]=0;HudLayout.SCALE[selected]=1f;HudLayout.ALPHA[selected]=100;
+            if(mx>=x&&mx<=x+184&&my>=y+58&&my<=y+78){
+                if(mx<x+96){ int current=HudLayout.TINT[selected]; HudLayout.TINT[selected]=current<0?0:(current+1)%HellyVisualsClient.THEMES.length; }
+                else HudLayout.TINT[selected]=-1;
+                HudLayout.save();return true;
+            }
+            if(mx>=x&&mx<=x+184&&my>=y+79&&my<=y+104){
+                HudLayout.DX[selected]=0;HudLayout.DY[selected]=0;HudLayout.SCALE[selected]=1f;HudLayout.ALPHA[selected]=100;HudLayout.TINT[selected]=-1;
                 HudLayout.save();settingsOpen=false;return true;
             }
             settingsOpen=false;return true;
         }
-        if(my>=height-38&&mx>=width-90){close();return true;}
+        if(my>=height-38&&mx>=width-90){client.setScreen(parent);return true;}
         for(int i=HudLayout.COUNT-1;i>=0;i--){
             if(mx>=px(i)&&mx<=px(i)+CARD_W&&my>=py(i)&&my<=py(i)+CARD_H){
                 selected=i;dragging=true;grabX=(int)mx-px(i);grabY=(int)my-py(i);return true;
@@ -124,7 +131,7 @@ public final class HudDesignerScreen extends Screen {
         return super.mouseReleased(mx,my,button);
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
-        if(key==GLFW.GLFW_KEY_ESCAPE){if(settingsOpen){settingsOpen=false;return true;}close();return true;}
+        if(key==GLFW.GLFW_KEY_ESCAPE){if(settingsOpen){settingsOpen=false;return true;}client.setScreen(parent);return true;}
         return super.keyPressed(key,scan,mods);
     }
     @Override public boolean shouldPause(){return false;}
