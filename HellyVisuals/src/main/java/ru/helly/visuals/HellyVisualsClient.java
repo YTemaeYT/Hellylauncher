@@ -66,6 +66,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static int hudX = 10;
     public static int hudY = 10;
     public static int hudPreset = 0;
+    public static float hudScale = 1.0f;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
 
     private static boolean wasRightShiftDown;
@@ -123,6 +124,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
             hudX = Integer.parseInt(p.getProperty("hudX", "10"));
             hudY = Integer.parseInt(p.getProperty("hudY", "10"));
             hudPreset = Math.floorMod(Integer.parseInt(p.getProperty("hudPreset", "0")), 3);
+            hudScale = Math.max(0.65f, Math.min(1.6f, Float.parseFloat(p.getProperty("hudScale", "1.0"))));
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
         }
@@ -166,6 +168,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("hudX", Integer.toString(hudX));
         p.setProperty("hudY", Integer.toString(hudY));
         p.setProperty("hudPreset", Integer.toString(hudPreset));
+        p.setProperty("hudScale", Float.toString(hudScale));
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -403,6 +406,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         int x = hudX, y = hudY;
 
         if (hudEnabled) {
+            c.getMatrices().push();
+            c.getMatrices().translate(x * (1.0f - hudScale), y * (1.0f - hudScale), 0);
+            c.getMatrices().scale(hudScale, hudScale, 1.0f);
             c.fill(x - 5, y - 5, x + 150, y + 42, 0x990B0A12);
             c.fill(x - 5, y - 5, x + 150, y - 3, accent);
             c.drawTextWithShadow(client.textRenderer, Text.literal("HELLY  /  " + client.getCurrentFps() + " FPS"), x, y, accent);
