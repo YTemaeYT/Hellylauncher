@@ -58,7 +58,7 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
             row(c, cx, rowY + 43, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
         } else if (page == 1) {
-            String[] labels = {"HUD PANEL", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER", "HUD DESIGNER", "CUSTOM HAND", "POTION HUD", "HELD ITEM HUD", "TARGET HUD"};
+            String[] labels = {"HUD PANEL  [RMB: SETTINGS]", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER", "HUD DESIGNER", "CUSTOM HAND", "POTION HUD", "HELD ITEM HUD", "TARGET HUD"};
             String[] hints = {"FPS and player information", "Show or hide XYZ coordinates", "Facing direction indicator", "Armor durability on screen", "Food saturation value", "Network latency in milliseconds", "Current biome identifier", "Live WASD, Space and Shift display", "In-game time", "Horizontal movement speed", "Current Minecraft world day", "Drag and position HUD elements on screen", "Edit first-person item position, scale and rotation", "Active potion effects and remaining time", "Main and offhand item durability", "Health panel for the entity under your crosshair"};
             boolean[] enabled = {HellyVisualsClient.hudEnabled, HellyVisualsClient.coordinatesEnabled, HellyVisualsClient.compassEnabled, HellyVisualsClient.armorHudEnabled, HellyVisualsClient.saturationEnabled, HellyVisualsClient.pingHudEnabled, HellyVisualsClient.biomeHudEnabled, HellyVisualsClient.keystrokesEnabled, HellyVisualsClient.worldClockEnabled, HellyVisualsClient.speedometerEnabled, HellyVisualsClient.dayCounterEnabled, true, HellyVisualsClient.customHandEnabled, HellyVisualsClient.potionHudEnabled, HellyVisualsClient.heldItemHudEnabled, HellyVisualsClient.targetHudEnabled};
             int top = y + 96, bottom = y + h - 36;
@@ -140,6 +140,19 @@ public final class HellyVisualsScreen extends Screen {
     }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1 && page == 1) {
+            int top = y + 96, bottom = y + h - 36;
+            if (mx >= x + 128 && mx <= x + w - 9 && my >= top && my <= bottom) {
+                int index = (int) ((my - top + interfaceScroll) / 34);
+                if (index >= 0 && index < 16) {
+                    if (index == 11) net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen());
+                    else if (index == 12) net.minecraft.client.MinecraftClient.getInstance().setScreen(new HandSettingsScreen(this));
+                    else net.minecraft.client.MinecraftClient.getInstance().setScreen(new FeatureSettingsScreen(this, index));
+                    return true;
+                }
+            }
+            return true;
+        }
         if (button != 0) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < PAGES.length; i++) {
             int by = y + 44 + i * 25;
