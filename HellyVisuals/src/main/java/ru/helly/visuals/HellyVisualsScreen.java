@@ -162,13 +162,14 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
+            HellyVisualsClient.saveConfig();
             return true;
         }
         if (page == 3) {
             for (int i = 0; i < 4; i++) {
                 int bx = cx + (i % 2) * 142, by = y + 130 + (i / 2) * 42;
                 if (mx >= bx && mx <= bx + 128 && my >= by && my <= by + 30) {
-                    HellyVisualsClient.theme = i; return true;
+                    HellyVisualsClient.theme = i; HellyVisualsClient.saveConfig(); return true;
                 }
             }
         }
