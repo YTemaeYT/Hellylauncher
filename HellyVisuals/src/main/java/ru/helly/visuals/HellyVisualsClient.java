@@ -51,6 +51,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean magicAtmosphereEnabled = false;
     public static boolean rainFxEnabled = false;
     public static boolean skyStarsEnabled = false;
+    public static boolean landingFxEnabled = false;
+    public static boolean waterFxEnabled = false;
+    public static boolean movementDustEnabled = false;
+    private static boolean wasOnGround = true;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
     private static boolean hasLastPosition;
@@ -103,6 +107,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
             magicAtmosphereEnabled = Boolean.parseBoolean(p.getProperty("magicAtmosphere", "false"));
             rainFxEnabled = Boolean.parseBoolean(p.getProperty("rainFx", "false"));
             skyStarsEnabled = Boolean.parseBoolean(p.getProperty("skyStars", "false"));
+            landingFxEnabled = Boolean.parseBoolean(p.getProperty("landingFx", "false"));
+            waterFxEnabled = Boolean.parseBoolean(p.getProperty("waterFx", "false"));
+            movementDustEnabled = Boolean.parseBoolean(p.getProperty("movementDust", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
@@ -137,6 +144,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("magicAtmosphere", Boolean.toString(magicAtmosphereEnabled));
         p.setProperty("rainFx", Boolean.toString(rainFxEnabled));
         p.setProperty("skyStars", Boolean.toString(skyStarsEnabled));
+        p.setProperty("landingFx", Boolean.toString(landingFxEnabled));
+        p.setProperty("waterFx", Boolean.toString(waterFxEnabled));
+        p.setProperty("movementDust", Boolean.toString(movementDustEnabled));
         p.setProperty("theme", Integer.toString(theme));
         Path path = configPath();
         try {
@@ -183,6 +193,22 @@ public final class HellyVisualsClient implements ClientModInitializer {
         double px = player.getX(), py = player.getY(), pz = player.getZ();
         double dx = px - lastX, dy = py - lastY, dz = pz - lastZ;
         boolean moving = hasLastPosition && (dx * dx + dy * dy + dz * dz) > 0.0025;
+        boolean onGround = player.isOnGround();
+        if (landingFxEnabled && onGround && !wasOnGround && fxTick % 2 == 0) {
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI * 2.0 * i / 10.0;
+                client.world.addParticle(ParticleTypes.CLOUD, px + Math.cos(a) * 0.55, py + 0.08, pz + Math.sin(a) * 0.55,
+                        Math.cos(a) * 0.035, 0.015, Math.sin(a) * 0.035);
+            }
+        }
+        wasOnGround = onGround;
+        if (waterFxEnabled && player.isTouchingWater() && moving && fxTick % 4 == 0) {
+            client.world.addParticle(ParticleTypes.BUBBLE, px, py + 0.25, pz, 0, 0.025, 0);
+            client.world.addParticle(ParticleTypes.SPLASH, px, py + 0.05, pz, dx * 0.5, 0.01, dz * 0.5);
+        }
+        if (movementDustEnabled && moving && onGround && !player.isTouchingWater() && fxTick % 5 == 0) {
+            client.world.addParticle(ParticleTypes.CLOUD, px, py + 0.06, pz, -dx * 0.7, 0.008, -dz * 0.7);
+        }
         if (trailFxEnabled && moving && fxTick % 3 == 0) {
             client.world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py + 0.12, pz, 0.0, 0.015, 0.0);
             client.world.addParticle(ParticleTypes.END_ROD, px, py + 0.35, pz, 0.0, 0.008, 0.0);
