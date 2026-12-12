@@ -96,7 +96,10 @@ public final class HellyVisualsScreen extends Screen {
         } else if (page == 6) {
             int rowY = y + 100;
             row(c, cx, rowY, "TOTEM FX", "Totem particle pulse around you", HellyVisualsClient.totemFxEnabled, mx, my);
-            row(c, cx, rowY + 43, "ENCHANT FX", "Orbiting enchantment particles", HellyVisualsClient.enchantFxEnabled, mx, my);
+            row(c, cx, rowY + 36, "ENCHANT FX", "Orbiting enchantment particles", HellyVisualsClient.enchantFxEnabled, mx, my);
+            row(c, cx, rowY + 72, "CRYSTAL HELD", "Animated aura while holding an end crystal", HellyVisualsClient.crystalHeldEnabled, mx, my);
+            row(c, cx, rowY + 108, "DROP FX", "Particles around dropped items nearby", HellyVisualsClient.dropFxEnabled, mx, my);
+            row(c, cx, rowY + 144, "RARE ITEM GLOW", "Extra particles for enchanted held items", HellyVisualsClient.rareItemGlowEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -159,7 +162,10 @@ public final class HellyVisualsScreen extends Screen {
                 else return super.mouseClicked(mx, my, button);
             } else {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.crystalHeldEnabled = !HellyVisualsClient.crystalHeldEnabled;
+                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.dropFxEnabled = !HellyVisualsClient.dropFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.rareItemGlowEnabled = !HellyVisualsClient.rareItemGlowEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             HellyVisualsClient.saveConfig();
