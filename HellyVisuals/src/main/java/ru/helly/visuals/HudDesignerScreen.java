@@ -14,7 +14,8 @@ public final class HudDesignerScreen extends Screen {
     private boolean settingsOpen = false;
     private static final int CARD_W=118, CARD_H=20;
 
-    public HudDesignerScreen(net.minecraft.client.gui.screen.Screen parent){ super(Text.literal("HellyVisuals HUD Editor")); this.parent=parent; }
+    public HudDesignerScreen(net.minecraft.client.gui.screen.Screen parent){ this(parent,0,false); }
+    public HudDesignerScreen(net.minecraft.client.gui.screen.Screen parent,int selected,boolean openSettings){ super(Text.literal("HellyVisuals HUD Editor")); this.parent=parent; this.selected=Math.max(0,Math.min(HudLayout.COUNT-1,selected)); this.settingsOpen=openSettings; }
 
     private int baseX(int id){
         int sw=width, sh=height;
@@ -45,11 +46,13 @@ public final class HudDesignerScreen extends Screen {
     }
     private int px(int id){return baseX(id)+HudLayout.DX[id];}
     private int py(int id){return baseY(id)+HudLayout.DY[id];}
+    private int cardW(int id){return switch(id){case 0->155;case 1,4->180;case 2->136;case 3->92;case 5->63;case 6->76;case 7->104;case 8->86;case 9->150;case 10->162;case 11->166;case 12->126;default->118;};}
+    private int cardH(int id){return switch(id){case 0->47;case 1->180;case 2->53;case 3,4,6,7,8->16;case 5->63;case 9->120;case 10,11->39;case 12->20;default->20;};}
 
     @Override public void render(DrawContext c,int mx,int my,float delta){
         renderBackground(c,mx,my,delta);
         int accent=HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme,HellyVisualsClient.THEMES.length)];
-        c.fill(0,0,width,height,0x99060A12);
+        c.fill(0,0,width,height,0x22060A12);
         c.fill(10,10,width-10,46,0xF20F1520); c.fill(10,10,width-10,12,accent);
         c.drawTextWithShadow(textRenderer,"HUD EDITOR  /  HELLYVISUALS",20,22,0xFFFFFFFF);
         c.drawTextWithShadow(textRenderer,"LEFT-DRAG: MOVE     RIGHT-CLICK: SETTINGS",20,34,0xFF9AA7BC);
@@ -57,9 +60,10 @@ public final class HudDesignerScreen extends Screen {
             int x=px(i), y=py(i);
             boolean active=i==selected;
             int color=active?0xEE28384D:0xCC111A28;
-            c.fill(x,y,x+CARD_W,y+CARD_H,color);
-            c.fill(x,y,x+CARD_W,y+2,active?accent:0xFF3B4658);
-            c.drawTextWithShadow(textRenderer,HudLayout.NAMES[i],x+5,y+7,active?0xFFFFFFFF:0xFFD8DFEA);
+            int cw=cardW(i), ch=cardH(i);
+            c.fill(x,y,x+cw,y+ch,active?0x5528384D:0x33111A28);
+            c.fill(x,y,x+cw,y+2,active?HudLayout.accent(i,accent):0xAA3B4658);
+            c.drawTextWithShadow(textRenderer,HudLayout.NAMES[i],x+4,y+4,active?0xFFFFFFFF:0xFFD8DFEA);
         }
         c.fill(10,height-38,width-10,height-10,0xF20F1520);
         c.drawTextWithShadow(textRenderer,"SELECTED: "+HudLayout.NAMES[selected]+"   SCALE "+Math.round(HudLayout.SCALE[selected]*100)+"%   OPACITY "+HudLayout.ALPHA[selected]+"%",18,height-28,HudLayout.accent(selected,accent));
@@ -80,7 +84,7 @@ public final class HudDesignerScreen extends Screen {
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(button==1){
             for(int i=HudLayout.COUNT-1;i>=0;i--){
-                if(mx>=px(i)&&mx<=px(i)+CARD_W&&my>=py(i)&&my<=py(i)+CARD_H){
+                if(mx>=px(i)&&mx<=px(i)+cardW(i)&&my>=py(i)&&my<=py(i)+cardH(i)){
                     selected=i; settingsOpen=true; return true;
                 }
             }
@@ -112,7 +116,7 @@ public final class HudDesignerScreen extends Screen {
         }
         if(my>=height-38&&mx>=width-90){client.setScreen(parent);return true;}
         for(int i=HudLayout.COUNT-1;i>=0;i--){
-            if(mx>=px(i)&&mx<=px(i)+CARD_W&&my>=py(i)&&my<=py(i)+CARD_H){
+            if(mx>=px(i)&&mx<=px(i)+cardW(i)&&my>=py(i)&&my<=py(i)+cardH(i)){
                 selected=i;dragging=true;grabX=(int)mx-px(i);grabY=(int)my-py(i);return true;
             }
         }
