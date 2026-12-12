@@ -66,7 +66,7 @@ public final class HellyVisualsScreen extends Screen {
             for (int i = 0; i < labels.length; i++) row(c, cx, top + i * 34 - interfaceScroll, labels[i], hints[i], enabled[i], mx, my);
             c.disableScissor();
             c.drawTextWithShadow(textRenderer, "SCROLL TO SEE ALL INTERFACE OPTIONS", cx, y + h - 30, MUTED);
-else if (page == 3) {
+        } else if (page == 2) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
             c.drawTextWithShadow(textRenderer, "RADIUS: 300 BLOCKS  |  K: TOGGLE PLAYER LIST", cx, y + 205, MUTED);
             String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
@@ -182,7 +182,15 @@ else if (page == 3) {
         return mx >= rx && mx <= x + w - 18 && my >= ry && my <= ry + 35;
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {\n        if (page == 1 && mouseX >= x + 112 && mouseY >= y + 90 && mouseY <= y + h - 30) {\n            interfaceScroll = Math.max(0, Math.min(11 * 34 - (h - 132), interfaceScroll - (int) (verticalAmount * 28)));\n            return true;\n        }\n        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);\n    }\n\n    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (page == 1 && mouseX >= x + 112 && mouseY >= y + 90 && mouseY <= y + h - 30) {
+            interfaceScroll = Math.max(0, Math.min(11 * 34 - (h - 132), interfaceScroll - (int) (verticalAmount * 28)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
