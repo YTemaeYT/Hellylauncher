@@ -330,28 +330,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
             }
         }
 
-        float yaw = (float) Math.toRadians(player.getYaw());
-        double backX = Math.sin(yaw), backZ = -Math.cos(yaw);
-        double sideX = Math.cos(yaw), sideZ = Math.sin(yaw);
-        if (wingsFxEnabled && fxTick % 3 == 0) {
-            for (int side = -1; side <= 1; side += 2) {
-                for (int point = 0; point < 5; point++) {
-                    double spread = 0.22 + point * 0.19;
-                    double lift = 1.15 + Math.sin(point * 0.55) * 0.28;
-                    client.world.addParticle(ParticleTypes.END_ROD,
-                            px + backX * 0.34 + sideX * spread * side,
-                            py + lift, pz + backZ * 0.34 + sideZ * spread * side, 0, 0.008, 0);
-                }
-            }
-        }
-        if (haloFxEnabled && fxTick % 3 == 0) {
-            for (int i = 0; i < 12; i++) {
-                double angle = fxTick * 0.035 + Math.PI * 2 * i / 12.0;
-                client.world.addParticle(ParticleTypes.WAX_ON,
-                        px + Math.cos(angle) * 0.38, py + 2.18,
-                        pz + Math.sin(angle) * 0.38, 0, 0.002, 0);
-            }
-        }
         if (worldParticlesEnabled && fxTick % 8 == 0) {
             double ox = (Math.random() - 0.5) * 9.0;
             double oz = (Math.random() - 0.5) * 9.0;
@@ -427,14 +405,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
                 client.world.addParticle(dropped.getStack().hasGlint() ? ParticleTypes.END_ROD : ParticleTypes.HAPPY_VILLAGER,
                         tx, ty, tz, 0, 0.025, 0);
             }
-        }
-        if (petCompanionEnabled && fxTick % 4 == 0) {
-            double angle = fxTick * 0.045;
-            double petX = px + Math.cos(angle) * 1.15 + sideX * 0.65;
-            double petZ = pz + Math.sin(angle) * 1.15 + sideZ * 0.65;
-            double petY = py + 0.85 + Math.sin(angle * 2.0) * 0.16;
-            client.world.addParticle(ParticleTypes.END_ROD, petX, petY, petZ, 0, 0.01, 0);
-            client.world.addParticle(ParticleTypes.PORTAL, petX, petY + 0.12, petZ, 0, 0.01, 0);
         }
         lastX = px; lastY = py; lastZ = pz;
         hasLastPosition = true;

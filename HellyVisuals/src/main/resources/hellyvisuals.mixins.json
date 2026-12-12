@@ -9,7 +9,8 @@
     "MouseMixin",
     "CameraMixin",
     "GameRendererMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",
+    "CosmeticRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
