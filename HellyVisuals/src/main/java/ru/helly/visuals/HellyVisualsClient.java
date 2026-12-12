@@ -17,6 +17,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean coordinatesEnabled = true;
     public static boolean compassEnabled = true;
     public static boolean betterNearEnabled = true;
+    public static boolean freelookEnabled = false;
+    public static float freelookYaw;
+    public static float freelookPitch;
     public static boolean armorHudEnabled = true;
     public static boolean saturationEnabled = false;
     public static boolean pingHudEnabled = true;
@@ -28,6 +31,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
     private static boolean wasRightShiftDown;
     private static boolean wasKDown;
+    private static boolean wasGDown;
 
     @Override
     public void onInitializeClient() {
@@ -40,6 +44,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         long handle = client.getWindow().getHandle();
         boolean shiftDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
         boolean kDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_K) == GLFW.GLFW_PRESS;
+        boolean gDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_G) == GLFW.GLFW_PRESS;
+        if (gDown && !wasGDown && client.player != null) toggleFreelook(client);
+        if (freelookEnabled && (client.player == null || client.world == null)) freelookEnabled = false;
 
         if (shiftDown && !wasRightShiftDown && client.currentScreen == null) {
             client.setScreen(new HellyVisualsScreen());
@@ -50,6 +57,26 @@ public final class HellyVisualsClient implements ClientModInitializer {
         }
         wasRightShiftDown = shiftDown;
         wasKDown = kDown;
+        wasGDown = gDown;
+    }
+
+    public static void toggleFreelook(MinecraftClient client) {
+        if (client == null || client.player == null) { freelookEnabled = false; return; }
+        freelookEnabled = !freelookEnabled;
+        if (freelookEnabled) {
+            freelookYaw = client.player.getYaw();
+            freelookPitch = client.player.getPitch();
+        }
+    }
+
+    public static void applyFreelookMouse(double deltaX, double deltaY, MinecraftClient client) {
+        if (!freelookEnabled || client == null || client.player == null) return;
+        double sensitivity = client.options.getMouseSensitivity().getValue();
+        double factor = sensitivity * 0.6 + 0.2;
+        double scale = factor * factor * factor * 8.0 * 0.15;
+        freelookYaw += (float) (deltaX * scale);
+        freelookPitch += (float) (deltaY * scale);
+        freelookPitch = Math.max(-90.0f, Math.min(90.0f, freelookPitch));
     }
 
     public static void renderHud(MinecraftClient client, DrawContext c) {
