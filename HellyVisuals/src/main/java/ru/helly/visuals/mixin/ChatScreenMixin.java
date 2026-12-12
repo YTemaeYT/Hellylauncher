@@ -36,7 +36,7 @@ public abstract class ChatScreenMixin {
             case "ping" -> HellyVisualsClient.pingHudEnabled = value.equals("toggle") ? !HellyVisualsClient.pingHudEnabled : enabled;
             case "biome" -> HellyVisualsClient.biomeHudEnabled = value.equals("toggle") ? !HellyVisualsClient.biomeHudEnabled : enabled;
             case "keys", "keystrokes" -> HellyVisualsClient.keystrokesEnabled = value.equals("toggle") ? !HellyVisualsClient.keystrokesEnabled : enabled;
-            case "hand" -> { client.setScreen(new HandSettingsScreen(null)); return; }
+            case "hand" -> { client.setScreen(new HandSettingsScreen(new HellyVisualsScreen())); return; }
             case "hudscale" -> {
                 try { HellyVisualsClient.hudScale = Math.max(0.65f, Math.min(1.6f, Float.parseFloat(value))); }
                 catch (NumberFormatException ignored) { client.setScreen(new HellyVisualsScreen()); return; }
