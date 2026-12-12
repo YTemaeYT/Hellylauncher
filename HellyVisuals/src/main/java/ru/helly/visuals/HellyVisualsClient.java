@@ -261,7 +261,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         tickVisualEffects(client);
         if (fullbrightEnabled) {
             if (!gammaCaptured) { savedGamma = client.options.getGamma().getValue(); gammaCaptured = true; }
-            client.options.getGamma().setValue(16.0);
+            client.options.getGamma().setValue(1.0);
         } else if (gammaCaptured) {
             client.options.getGamma().setValue(savedGamma);
             gammaCaptured = false;
