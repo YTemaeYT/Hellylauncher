@@ -69,6 +69,14 @@ public final class HellyVisualsScreen extends Screen {
         } else if (page == 2) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
             c.drawTextWithShadow(textRenderer, "RADIUS: 300 BLOCKS  |  K: TOGGLE PLAYER LIST", cx, y + 205, MUTED);
+            c.drawTextWithShadow(textRenderer, "HUD PRESETS", cx, y + 224, WHITE);
+            String[] presets = {"COMPACT", "PVP", "MINIMAL"};
+            for (int i = 0; i < presets.length; i++) {
+                int bx = cx + i * 94;
+                c.fill(bx, y + 242, bx + 86, y + 270, HellyVisualsClient.hudPreset == i ? 0xFF34445A : PANEL);
+                c.drawTextWithShadow(textRenderer, presets[i], bx + 9, y + 252,
+                        HellyVisualsClient.hudPreset == i ? a : WHITE);
+            }
             String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
             for (int i = 0; i < names.length; i++) {
                 int bx = cx + (i % 2) * 142;
@@ -169,6 +177,13 @@ public final class HellyVisualsScreen extends Screen {
             return true;
         }
         if (page == 2) {
+            for (int i = 0; i < 3; i++) {
+                int bx = cx + i * 94, by = y + 242;
+                if (mx >= bx && mx <= bx + 86 && my >= by && my <= by + 28) {
+                    HellyVisualsClient.applyHudPreset(i);
+                    return true;
+                }
+            }
             for (int i = 0; i < 4; i++) {
                 int bx = cx + (i % 2) * 142, by = y + 130 + (i / 2) * 42;
                 if (mx >= bx && mx <= bx + 128 && my >= by && my <= by + 30) {
