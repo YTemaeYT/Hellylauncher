@@ -12,6 +12,12 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 
 public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean hudEnabled = true;
@@ -49,8 +55,75 @@ public final class HellyVisualsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Intentionally no Fabric API dependency. Client hooks are provided by the
-        // small Mixin integration declared in hellyvisuals.mixins.json.
+        loadConfig();
+    }
+
+    private static Path configPath() {
+        return MinecraftClient.getInstance().runDirectory.toPath().resolve("config").resolve("hellyvisuals.properties");
+    }
+
+    public static void loadConfig() {
+        Properties p = new Properties();
+        Path path = configPath();
+        if (!Files.isRegularFile(path)) return;
+        try (InputStream in = Files.newInputStream(path)) {
+            p.load(in);
+            hudEnabled = Boolean.parseBoolean(p.getProperty("hud", "true"));
+            coordinatesEnabled = Boolean.parseBoolean(p.getProperty("coordinates", "true"));
+            compassEnabled = Boolean.parseBoolean(p.getProperty("compass", "true"));
+            betterNearEnabled = Boolean.parseBoolean(p.getProperty("betterNear", "true"));
+            armorHudEnabled = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
+            saturationEnabled = Boolean.parseBoolean(p.getProperty("saturation", "false"));
+            pingHudEnabled = Boolean.parseBoolean(p.getProperty("pingHud", "true"));
+            biomeHudEnabled = Boolean.parseBoolean(p.getProperty("biomeHud", "false"));
+            keystrokesEnabled = Boolean.parseBoolean(p.getProperty("keystrokes", "false"));
+            trailFxEnabled = Boolean.parseBoolean(p.getProperty("trailFx", "false"));
+            orbitCrystalsEnabled = Boolean.parseBoolean(p.getProperty("orbitCrystals", "false"));
+            wingsFxEnabled = Boolean.parseBoolean(p.getProperty("wingsFx", "false"));
+            haloFxEnabled = Boolean.parseBoolean(p.getProperty("haloFx", "false"));
+            petCompanionEnabled = Boolean.parseBoolean(p.getProperty("petCompanion", "false"));
+            worldParticlesEnabled = Boolean.parseBoolean(p.getProperty("worldParticles", "false"));
+            starfallEnabled = Boolean.parseBoolean(p.getProperty("starfall", "false"));
+            portalFxEnabled = Boolean.parseBoolean(p.getProperty("portalFx", "false"));
+            totemFxEnabled = Boolean.parseBoolean(p.getProperty("totemFx", "false"));
+            enchantFxEnabled = Boolean.parseBoolean(p.getProperty("enchantFx", "false"));
+            theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
+        } catch (IOException | NumberFormatException ignored) {
+            // Invalid config falls back to defaults instead of crashing the client.
+        }
+    }
+
+    public static void saveConfig() {
+        Properties p = new Properties();
+        p.setProperty("hud", Boolean.toString(hudEnabled));
+        p.setProperty("coordinates", Boolean.toString(coordinatesEnabled));
+        p.setProperty("compass", Boolean.toString(compassEnabled));
+        p.setProperty("betterNear", Boolean.toString(betterNearEnabled));
+        p.setProperty("armorHud", Boolean.toString(armorHudEnabled));
+        p.setProperty("saturation", Boolean.toString(saturationEnabled));
+        p.setProperty("pingHud", Boolean.toString(pingHudEnabled));
+        p.setProperty("biomeHud", Boolean.toString(biomeHudEnabled));
+        p.setProperty("keystrokes", Boolean.toString(keystrokesEnabled));
+        p.setProperty("trailFx", Boolean.toString(trailFxEnabled));
+        p.setProperty("orbitCrystals", Boolean.toString(orbitCrystalsEnabled));
+        p.setProperty("wingsFx", Boolean.toString(wingsFxEnabled));
+        p.setProperty("haloFx", Boolean.toString(haloFxEnabled));
+        p.setProperty("petCompanion", Boolean.toString(petCompanionEnabled));
+        p.setProperty("worldParticles", Boolean.toString(worldParticlesEnabled));
+        p.setProperty("starfall", Boolean.toString(starfallEnabled));
+        p.setProperty("portalFx", Boolean.toString(portalFxEnabled));
+        p.setProperty("totemFx", Boolean.toString(totemFxEnabled));
+        p.setProperty("enchantFx", Boolean.toString(enchantFxEnabled));
+        p.setProperty("theme", Integer.toString(theme));
+        Path path = configPath();
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream out = Files.newOutputStream(path)) {
+                p.store(out, "HellyVisuals settings");
+            }
+        } catch (IOException ignored) {
+            // Config saving is optional and must never crash Minecraft.
+        }
     }
 
     public static void onClientTick(MinecraftClient client) {
@@ -69,6 +142,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (kDown && !wasKDown) {
             // Fixed 300-block radius; K toggles the nearby-player panel.
             betterNearEnabled = !betterNearEnabled;
+            saveConfig();
         }
         wasRightShiftDown = shiftDown;
         wasKDown = kDown;
