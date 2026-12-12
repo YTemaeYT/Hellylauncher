@@ -91,10 +91,6 @@ public final class HellyVisualsScreen extends Screen {
         } else if (page == 3) {
             int rowY = y + 100;
             row(c, cx, rowY, "TRAIL FX", "Soul flame and end-rod trail while moving", HellyVisualsClient.trailFxEnabled, mx, my);
-            row(c, cx, rowY + 36, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
-            row(c, cx, rowY + 72, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
-            row(c, cx, rowY + 108, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
-            row(c, cx, rowY + 144, "3D PET", "Animated cubic companion floating beside you", HellyVisualsClient.petCompanionEnabled, mx, my);
         } else if (page == 4) {
             int rowY = y + 100;
             row(c, cx, rowY, "WORLD PARTICLES", "Ambient particles around the player", HellyVisualsClient.worldParticlesEnabled, mx, my);
