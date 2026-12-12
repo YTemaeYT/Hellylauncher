@@ -87,6 +87,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         loadConfig();
+        HudLayout.load();
     }
 
     private static Path configPath() {
@@ -435,46 +436,37 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (client.player == null || client.world == null) return;
         int accent = THEMES[Math.floorMod(theme, THEMES.length)];
         int x = hudX, y = hudY;
-
-        if (hudEnabled) {
+        if (hudEnabled) HudLayout.draw(c,0,()->{
             c.getMatrices().push();
             c.getMatrices().translate(x * (1.0f - hudScale), y * (1.0f - hudScale), 0);
             c.getMatrices().scale(hudScale, hudScale, 1.0f);
             c.fill(x - 5, y - 5, x + 150, y + 42, 0x990B0A12);
             c.fill(x - 5, y - 5, x + 150, y - 3, accent);
             c.drawTextWithShadow(client.textRenderer, Text.literal("HELLY  /  " + client.getCurrentFps() + " FPS"), x, y, accent);
-            if (coordinatesEnabled) {
-                var p = client.player;
-                c.drawTextWithShadow(client.textRenderer,
-                        Text.literal(String.format("X %.1f  Y %.1f  Z %.1f", p.getX(), p.getY(), p.getZ())),
-                        x, y + 13, 0xFFE7E3EF);
-            }
+            if (coordinatesEnabled) c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("X %.1f  Y %.1f  Z %.1f", client.player.getX(), client.player.getY(), client.player.getZ())), x, y + 13, 0xFFE7E3EF);
             if (compassEnabled) {
                 float yaw = (client.player.getYaw() % 360 + 360) % 360;
                 String[] directions = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-                String direction = directions[Math.floorMod(Math.round(yaw / 45f), 8)];
-                c.drawTextWithShadow(client.textRenderer, Text.literal("FACING  " + direction), x, y + 26, 0xFFE7E3EF);
+                c.drawTextWithShadow(client.textRenderer, Text.literal("FACING  " + directions[Math.floorMod(Math.round(yaw / 45f), 8)]), x, y + 26, 0xFFE7E3EF);
             }
-        }
-
-        if (betterNearEnabled) renderBetterNear(client, c, accent);
-        if (armorHudEnabled) renderArmor(client, c, accent);
-        if (pingHudEnabled) renderPing(client, c, accent);
-        if (biomeHudEnabled) renderBiome(client, c, accent);
-        if (keystrokesEnabled) renderKeystrokes(client, c, accent);
-        if (worldClockEnabled) renderWorldClock(client, c, accent);
-        if (speedometerEnabled) renderSpeedometer(client, c, accent);
-        if (dayCounterEnabled) renderDayCounter(client, c, accent);
-        if (potionHudEnabled) renderPotionHud(client, c, accent);
-        if (heldItemHudEnabled) renderHeldItemHud(client, c, accent);
-        if (targetHudEnabled) renderTargetHud(client, c, accent);
-        if (saturationEnabled) {
+            c.getMatrices().pop();
+        });
+        if (betterNearEnabled) HudLayout.draw(c,1,()->renderBetterNear(client,c,accent));
+        if (armorHudEnabled) HudLayout.draw(c,2,()->renderArmor(client,c,accent));
+        if (pingHudEnabled) HudLayout.draw(c,3,()->renderPing(client,c,accent));
+        if (biomeHudEnabled) HudLayout.draw(c,4,()->renderBiome(client,c,accent));
+        if (keystrokesEnabled) HudLayout.draw(c,5,()->renderKeystrokes(client,c,accent));
+        if (worldClockEnabled) HudLayout.draw(c,6,()->renderWorldClock(client,c,accent));
+        if (speedometerEnabled) HudLayout.draw(c,7,()->renderSpeedometer(client,c,accent));
+        if (dayCounterEnabled) HudLayout.draw(c,8,()->renderDayCounter(client,c,accent));
+        if (potionHudEnabled) HudLayout.draw(c,9,()->renderPotionHud(client,c,accent));
+        if (heldItemHudEnabled) HudLayout.draw(c,10,()->renderHeldItemHud(client,c,accent));
+        if (targetHudEnabled) HudLayout.draw(c,11,()->renderTargetHud(client,c,accent));
+        if (saturationEnabled) HudLayout.draw(c,12,()->{
             float saturation = client.player.getHungerManager().getSaturationLevel();
-            c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),
-                    10, client.getWindow().getScaledHeight() - 48, 0xFFFFD18A);
-        }
+            c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),10,client.getWindow().getScaledHeight()-48,0xFFFFD18A);
+        });
     }
-
 
     private static void renderPotionHud(MinecraftClient client, DrawContext c, int accent) {
         var effects = client.player.getStatusEffects();
