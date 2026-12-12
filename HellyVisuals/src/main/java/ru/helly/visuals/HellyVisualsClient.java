@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -25,6 +26,11 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean pingHudEnabled = true;
     public static boolean biomeHudEnabled = false;
     public static boolean keystrokesEnabled = false;
+    public static boolean trailFxEnabled = false;
+    public static boolean orbitCrystalsEnabled = false;
+    private static int fxTick;
+    private static double lastX, lastY, lastZ;
+    private static boolean hasLastPosition;
     public static final int nearRange = 300;
     public static int theme = 0;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
@@ -47,6 +53,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         boolean gDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_G) == GLFW.GLFW_PRESS;
         if (gDown && !wasGDown && client.player != null) toggleFreelook(client);
         if (freelookEnabled && (client.player == null || client.world == null)) freelookEnabled = false;
+        tickVisualEffects(client);
 
         if (shiftDown && !wasRightShiftDown && client.currentScreen == null) {
             client.setScreen(new HellyVisualsScreen());
@@ -58,6 +65,36 @@ public final class HellyVisualsClient implements ClientModInitializer {
         wasRightShiftDown = shiftDown;
         wasKDown = kDown;
         wasGDown = gDown;
+    }
+
+
+    private static void tickVisualEffects(MinecraftClient client) {
+        if (client.player == null || client.world == null) {
+            hasLastPosition = false;
+            return;
+        }
+        fxTick++;
+        var player = client.player;
+        double px = player.getX(), py = player.getY(), pz = player.getZ();
+        double dx = px - lastX, dy = py - lastY, dz = pz - lastZ;
+        boolean moving = hasLastPosition && (dx * dx + dy * dy + dz * dz) > 0.0025;
+        if (trailFxEnabled && moving && fxTick % 3 == 0) {
+            client.world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py + 0.12, pz, 0.0, 0.015, 0.0);
+            client.world.addParticle(ParticleTypes.END_ROD, px, py + 0.35, pz, 0.0, 0.008, 0.0);
+        }
+        if (orbitCrystalsEnabled && fxTick % 4 == 0) {
+            double angle = fxTick * 0.12;
+            for (int i = 0; i < 4; i++) {
+                double a = angle + (Math.PI * 2.0 * i / 4.0);
+                double ox = Math.cos(a) * 0.82;
+                double oz = Math.sin(a) * 0.82;
+                double oy = 0.65 + Math.sin(angle * 1.7 + i) * 0.22;
+                client.world.addParticle(ParticleTypes.END_ROD, px + ox, py + oy, pz + oz, 0.0, 0.012, 0.0);
+                client.world.addParticle(ParticleTypes.PORTAL, px + ox, py + oy, pz + oz, 0.0, 0.01, 0.0);
+            }
+        }
+        lastX = px; lastY = py; lastZ = pz;
+        hasLastPosition = true;
     }
 
     public static void toggleFreelook(MinecraftClient client) {
