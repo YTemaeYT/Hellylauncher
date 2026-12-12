@@ -10,7 +10,7 @@ public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
     private int interfaceScroll = 0;
-    private static final String[] PAGES = {"VISUALS", "INTERFACE", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "MOTION", "INFO"};
+    private static final String[] PAGES = {"VISUALS", "INTERFACE", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "MOTION", "SETTINGS", "COSMETICS"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -119,7 +119,7 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY + 36, "WATER FX", "Bubbles and splashes while moving underwater", HellyVisualsClient.waterFxEnabled, mx, my);
             row(c, cx, rowY + 72, "MOVEMENT DUST", "Subtle ground dust while walking", HellyVisualsClient.movementDustEnabled, mx, my);
             row(c, cx, rowY + 108, "ITEM ANIMATION", "Left click: toggle · Right click: cycle " + new String[]{"SOFT", "SPIN", "WAVE"}[Math.floorMod(HellyVisualsClient.itemAnimationMode, 3)], HellyVisualsClient.itemAnimationEnabled, mx, my);
-        } else {
+        } else if (page == 8) {
             c.drawTextWithShadow(textRenderer, "CONFIG PROFILES", cx, y + 105, WHITE);
             c.drawTextWithShadow(textRenderer, "Tap a slot to load; right-click to save current settings", cx, y + 122, MUTED);
             String[] profileNames = {"PROFILE 1", "PROFILE 2", "PROFILE 3"};
@@ -130,6 +130,13 @@ public final class HellyVisualsScreen extends Screen {
             }
             c.drawTextWithShadow(textRenderer, "Stored locally in config/hellyvisuals-profiles", cx, y + 202, MUTED);
             c.drawTextWithShadow(textRenderer, "Right Shift  /  Open and close", cx, y + 224, a);
+        } else if (page == 9) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "3D WINGS", "Layered animated feather meshes", HellyVisualsClient.wingsFxEnabled, mx, my);
+            row(c, cx, rowY + 43, "3D HALO", "Rotating segmented halo above your head", HellyVisualsClient.haloFxEnabled, mx, my);
+            row(c, cx, rowY + 86, "3D PET", "Floating animated companion model", HellyVisualsClient.petCompanionEnabled, mx, my);
+            row(c, cx, rowY + 129, "3D ORBIT SHARDS", "Four animated crystal meshes", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
+            c.drawTextWithShadow(textRenderer, "Cosmetic color follows the selected theme", cx, y + 224, MUTED);
         }
 
         c.fill(x + 112, y + h - 29, x + w, y + h, 0xFF111722);
@@ -248,10 +255,6 @@ public final class HellyVisualsScreen extends Screen {
         int ry = y + 100;
         if (page == 3) {
             if (insideRow(mx,my,cx,ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
-            else if (insideRow(mx,my,cx,ry+36)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
-            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
-            else if (insideRow(mx,my,cx,ry+108)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
-            else if (insideRow(mx,my,cx,ry+144)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
             else return super.mouseClicked(mx,my,button);
         } else if (page == 4) {
             if (insideRow(mx,my,cx,ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
@@ -287,6 +290,12 @@ public final class HellyVisualsScreen extends Screen {
                 }
             }
             return super.mouseClicked(mx,my,button);
+        } else if (page == 9) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+            else if (insideRow(mx,my,cx,ry+43)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+            else if (insideRow(mx,my,cx,ry+86)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+            else if (insideRow(mx,my,cx,ry+129)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+            else return super.mouseClicked(mx,my,button);
         } else return super.mouseClicked(mx,my,button);
         HellyVisualsClient.saveConfig();
         return true;
