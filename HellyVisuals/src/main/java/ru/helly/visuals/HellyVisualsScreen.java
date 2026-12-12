@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
-    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "INFO"};
+    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "MOTION", "INFO"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -106,6 +106,11 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY + 36, "MAGIC ATMOSPHERE", "Floating magical motes around the player", HellyVisualsClient.magicAtmosphereEnabled, mx, my);
             row(c, cx, rowY + 72, "RAIN FX", "Extra rain drops while the world is raining", HellyVisualsClient.rainFxEnabled, mx, my);
             row(c, cx, rowY + 108, "SKY STARS", "Subtle floating star particles above you", HellyVisualsClient.skyStarsEnabled, mx, my);
+        } else if (page == 8) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "LANDING FX", "Dust ring when you land after a jump or fall", HellyVisualsClient.landingFxEnabled, mx, my);
+            row(c, cx, rowY + 36, "WATER FX", "Bubbles and splashes while moving underwater", HellyVisualsClient.waterFxEnabled, mx, my);
+            row(c, cx, rowY + 72, "MOVEMENT DUST", "Subtle ground dust while walking", HellyVisualsClient.movementDustEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -136,7 +141,7 @@ public final class HellyVisualsScreen extends Screen {
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
-        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6 || page == 7) {
+        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6 || page == 7 || page == 8) {
             int ry = y + 100;
             if (page == 0) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
@@ -165,10 +170,6 @@ public final class HellyVisualsScreen extends Screen {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.starfallEnabled = !HellyVisualsClient.starfallEnabled;
                 else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.portalFxEnabled = !HellyVisualsClient.portalFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.auroraEnabled = !HellyVisualsClient.auroraEnabled;
-                else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
-                else if (insideRow(mx, my, cx, ry + 180)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 216)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
                 else return super.mouseClicked(mx, my, button);
             } else if (page == 6) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
@@ -182,6 +183,11 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
                 else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else if (page == 8) {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.landingFxEnabled = !HellyVisualsClient.landingFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.waterFxEnabled = !HellyVisualsClient.waterFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.movementDustEnabled = !HellyVisualsClient.movementDustEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             HellyVisualsClient.saveConfig();
