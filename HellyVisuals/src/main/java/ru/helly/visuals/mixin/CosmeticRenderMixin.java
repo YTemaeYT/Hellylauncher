@@ -4,6 +4,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.util.Identifier;
+import net.minecraft.client.util.math.MatrixStack.Entry;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
@@ -54,8 +57,9 @@ public abstract class CosmeticRenderMixin {
             renderOrbitShards(matrices, vertices, playerState.age, ar, ag, ab, light);
         }
         if (HellyVisualsClient.wingsFxEnabled) {
-            renderWing(matrices, vertices, -1, playerState.age, ar, ag, ab, light);
-            renderWing(matrices, vertices, 1, playerState.age, ar, ag, ab, light);
+            VertexConsumer featherTexture = consumers.getBuffer(RenderLayer.getEntityCutout(Identifier.ofVanilla("textures/entity/elytra.png")));
+            renderWing(matrices, featherTexture, -1, playerState.age, ar, ag, ab, light);
+            renderWing(matrices, featherTexture, 1, playerState.age, ar, ag, ab, light);
         }
         if (HellyVisualsClient.haloFxEnabled) {
             renderHalo(matrices, vertices, playerState.age, ar, ag, ab, light);
@@ -89,23 +93,55 @@ public abstract class CosmeticRenderMixin {
     private static void renderWing(MatrixStack matrices, VertexConsumer vertices, int side, float age,
                                    float r, float g, float b, int light) {
         matrices.push();
-        matrices.translate(side * 0.12, 0.12, 0.015);
-        float flap = (float) Math.sin(age * 0.17f) * 9.0f;
+        matrices.translate(side * 0.13, 0.10, 0.035);
+        float flap = (float) Math.sin(age * 0.17f) * 13.0f;
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * flap));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (13.0f + flap * 0.35f)));
-        cube(matrices, vertices, -0.055, -0.04, -0.035, 0.055, 0.30, 0.045, r, g, b, 0.96f, light);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (12.0f + flap * 0.30f)));
+        cube(matrices, vertices, -0.035, -0.055, -0.025, 0.035, 0.30, 0.025, r * 0.72f, g * 0.72f, b * 0.72f, 1.0f, light);
+        for (int i = 0; i < 7; i++) {
+            matrices.push();
+            float spread = (i - 3) * 0.075f;
+            float length = 0.43f - Math.abs(i - 3) * 0.035f;
+            matrices.translate(spread, 0.06f + i * 0.018f, -0.035f - i * 0.002f);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (18.0f + i * 7.0f)));
+            float shade = 0.78f + (6 - i) * 0.035f;
+            feather(vertices, matrices.peek(), 0.0f, 0.0f, 0.012f, side * 0.095f, length, 0.012f,
+                    Math.min(1.0f, r * shade + 0.12f), Math.min(1.0f, g * shade + 0.12f), Math.min(1.0f, b * shade + 0.12f), light,
+                    0.02f, 0.02f + i * 0.11f, 0.98f, 0.10f + i * 0.11f);
+            matrices.pop();
+        }
         for (int i = 0; i < 5; i++) {
             matrices.push();
-            matrices.translate(0.0, 0.02f - i * 0.018f, -0.012f);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (22.0f + i * 10.0f)));
-            float shade = 1.0f - i * 0.075f;
-            cube(matrices, vertices, -0.042, 0.015, -0.012, 0.042, 0.34 - i * 0.018, 0.028,
-                    r * shade, g * shade, b * shade, 0.94f, light);
+            matrices.translate((i - 2) * 0.045f, 0.015f, -0.052f);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (25.0f + i * 8.0f)));
+            feather(vertices, matrices.peek(), 0.0f, 0.0f, 0.0f, side * 0.055f, 0.19f, 0.0f,
+                    0.92f, 0.94f, 1.0f, light, 0.05f, 0.05f, 0.92f, 0.22f);
             matrices.pop();
         }
         matrices.pop();
     }
 
+    private static void feather(VertexConsumer out, Entry entry, float x0, float y0, float z0,
+                                float x1, float y1, float z1, float red, float green, float blue, int light,
+                                float u0, float v0, float u1, float v1) {
+        float midX = (x0 + x1) * 0.5f;
+        float midY = (y0 + y1) * 0.5f;
+        float midZ = (z0 + z1) * 0.5f - 0.012f;
+        texturedVertex(out, entry, x0 - 0.025f, y0, z0, red, green, blue, u0, v0, light);
+        texturedVertex(out, entry, x0 + 0.025f, y0, z0, red, green, blue, u1, v0, light);
+        texturedVertex(out, entry, x1, y1, z1, red, green, blue, (u0 + u1) * 0.5f, v1, light);
+        texturedVertex(out, entry, midX, midY, midZ, red, green, blue, u0, v1, light);
+        texturedVertex(out, entry, x1, y1, z1, red, green, blue, (u0 + u1) * 0.5f, v1, light);
+        texturedVertex(out, entry, x0 + 0.025f, y0, z0, red, green, blue, u1, v0, light);
+        texturedVertex(out, entry, x0 - 0.025f, y0, z0, red, green, blue, u0, v0, light);
+        texturedVertex(out, entry, midX, midY, midZ, red, green, blue, (u0 + u1) * 0.5f, v1, light);
+    }
+
+    private static void texturedVertex(VertexConsumer out, Entry entry, float x, float y, float z,
+                                       float red, float green, float blue, float u, float v, int light) {
+        out.vertex(entry, x, y, z).color(red, green, blue, 1.0f).texture(u, v)
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0f, 0.0f, 1.0f).next();
+    }
     private static void renderHalo(MatrixStack matrices, VertexConsumer vertices, float age,
                                    float r, float g, float b, int light) {
         double rotation = age * 0.025;
