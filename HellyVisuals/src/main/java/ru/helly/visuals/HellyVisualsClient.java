@@ -440,8 +440,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
             c.getMatrices().push();
             c.getMatrices().translate(x * (1.0f - hudScale), y * (1.0f - hudScale), 0);
             c.getMatrices().scale(hudScale, hudScale, 1.0f);
-            c.fill(x - 5, y - 5, x + 150, y + 42, 0x990B0A12);
-            c.fill(x - 5, y - 5, x + 150, y - 3, accent);
+            c.fill(x - 5, y - 5, x + 150, y + 42, HudLayout.panel(0,0x990B0A12));
+            c.fill(x - 5, y - 5, x + 150, y - 3, HudLayout.accent(0,accent));
             c.drawTextWithShadow(client.textRenderer, Text.literal("HELLY  /  " + client.getCurrentFps() + " FPS"), x, y, accent);
             if (coordinatesEnabled) c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("X %.1f  Y %.1f  Z %.1f", client.player.getX(), client.player.getY(), client.player.getZ())), x, y + 13, 0xFFE7E3EF);
             if (compassEnabled) {
@@ -451,20 +451,20 @@ public final class HellyVisualsClient implements ClientModInitializer {
             }
             c.getMatrices().pop();
         });
-        if (betterNearEnabled) HudLayout.draw(c,1,()->renderBetterNear(client,c,accent));
-        if (armorHudEnabled) HudLayout.draw(c,2,()->renderArmor(client,c,accent));
-        if (pingHudEnabled) HudLayout.draw(c,3,()->renderPing(client,c,accent));
-        if (biomeHudEnabled) HudLayout.draw(c,4,()->renderBiome(client,c,accent));
-        if (keystrokesEnabled) HudLayout.draw(c,5,()->renderKeystrokes(client,c,accent));
-        if (worldClockEnabled) HudLayout.draw(c,6,()->renderWorldClock(client,c,accent));
-        if (speedometerEnabled) HudLayout.draw(c,7,()->renderSpeedometer(client,c,accent));
-        if (dayCounterEnabled) HudLayout.draw(c,8,()->renderDayCounter(client,c,accent));
-        if (potionHudEnabled) HudLayout.draw(c,9,()->renderPotionHud(client,c,accent));
-        if (heldItemHudEnabled) HudLayout.draw(c,10,()->renderHeldItemHud(client,c,accent));
-        if (targetHudEnabled) HudLayout.draw(c,11,()->renderTargetHud(client,c,accent));
+        if (betterNearEnabled) HudLayout.draw(c,1,()->renderBetterNear(client,c,HudLayout.accent(1,accent)));
+        if (armorHudEnabled) HudLayout.draw(c,2,()->renderArmor(client,c,HudLayout.accent(2,accent)));
+        if (pingHudEnabled) HudLayout.draw(c,3,()->renderPing(client,c,HudLayout.accent(3,accent)));
+        if (biomeHudEnabled) HudLayout.draw(c,4,()->renderBiome(client,c,HudLayout.accent(4,accent)));
+        if (keystrokesEnabled) HudLayout.draw(c,5,()->renderKeystrokes(client,c,HudLayout.accent(5,accent)));
+        if (worldClockEnabled) HudLayout.draw(c,6,()->renderWorldClock(client,c,HudLayout.accent(6,accent)));
+        if (speedometerEnabled) HudLayout.draw(c,7,()->renderSpeedometer(client,c,HudLayout.accent(7,accent)));
+        if (dayCounterEnabled) HudLayout.draw(c,8,()->renderDayCounter(client,c,HudLayout.accent(8,accent)));
+        if (potionHudEnabled) HudLayout.draw(c,9,()->renderPotionHud(client,c,HudLayout.accent(9,accent)));
+        if (heldItemHudEnabled) HudLayout.draw(c,10,()->renderHeldItemHud(client,c,HudLayout.accent(10,accent)));
+        if (targetHudEnabled) HudLayout.draw(c,11,()->renderTargetHud(client,c,HudLayout.accent(11,accent)));
         if (saturationEnabled) HudLayout.draw(c,12,()->{
             float saturation = client.player.getHungerManager().getSaturationLevel();
-            c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),10,client.getWindow().getScaledHeight()-48,0xFFFFD18A);
+            c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),10,client.getWindow().getScaledHeight()-48,HudLayout.accent(12,0xFFFFD18A));
         });
     }
 
@@ -473,7 +473,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (effects.isEmpty()) return;
         int x = 10, y = 12;
         int width = 150, height = 8 + Math.min(8, effects.size()) * 14;
-        c.fill(x, y, x + width, y + height, 0xC00B0E16);
+        c.fill(x, y, x + width, y + height, HudLayout.panel(9,0xC00B0E16));
         c.fill(x, y, x + width, y + 2, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("EFFECTS"), x + 5, y + 5, accent);
         int row = 0;
@@ -494,7 +494,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         ItemStack main = client.player.getMainHandStack();
         ItemStack off = client.player.getOffHandStack();
         int x = 10, y = client.getWindow().getScaledHeight() - 98;
-        c.fill(x - 4, y - 4, x + 158, y + 35, 0xC00B0E16);
+        c.fill(x - 4, y - 4, x + 158, y + 35, HudLayout.panel(10,0xC00B0E16));
         c.fill(x - 4, y - 4, x - 2, y + 35, accent);
         drawItemDurability(client, c, main, x, y, "MAIN");
         drawItemDurability(client, c, off, x, y + 17, "OFF");
@@ -525,7 +525,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         float health = Math.max(0.0f, target.getHealth());
         float maxHealth = Math.max(1.0f, target.getMaxHealth());
         float ratio = Math.max(0.0f, Math.min(1.0f, health / maxHealth));
-        c.fill(x, y, x + 166, y + 39, 0xD00B0E16);
+        c.fill(x, y, x + 166, y + 39, HudLayout.panel(11,0xD00B0E16));
         c.fill(x, y, x + 166, y + 2, accent);
         String name = target.getName().getString();
         c.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 7, y + 7, 0xFFFFFFFF);
@@ -541,7 +541,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         int minutes = (int) ((time % 1000L) * 60L / 1000L);
         String clock = String.format("%02d:%02d", hours, minutes);
         int x = hudX, y = hudY + 52;
-        c.fill(x - 4, y - 3, x + 72, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x + 72, y + 13, HudLayout.panel(6,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("TIME  " + clock), x, y, 0xFFE9EDF7);
     }
@@ -549,7 +549,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     private static void renderSpeedometer(MinecraftClient client, DrawContext c, int accent) {
         double speed = client.player.getVelocity().horizontalLength() * 20.0;
         int x = hudX, y = hudY + 70;
-        c.fill(x - 4, y - 3, x + 100, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x + 100, y + 13, HudLayout.panel(7,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("SPEED  %.2f m/s", speed)), x, y, 0xFFE9EDF7);
     }
@@ -557,7 +557,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     private static void renderDayCounter(MinecraftClient client, DrawContext c, int accent) {
         long day = Math.max(1L, client.world.getTimeOfDay() / 24000L + 1L);
         int x = hudX, y = hudY + 88;
-        c.fill(x - 4, y - 3, x + 82, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x + 82, y + 13, HudLayout.panel(8,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("DAY  " + day), x, y, 0xFFE9EDF7);
     }
@@ -577,7 +577,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         int panelWidth = Math.min(180, screenWidth - x - 4);
         int panelHeight = 24 + Math.max(1, shown) * 13;
         // Square, pixel-style panel; no rounded corners and no player highlighting.
-        c.fill(x, y, x + panelWidth, y + panelHeight, 0xC00B0E16);
+        c.fill(x, y, x + panelWidth, y + panelHeight, HudLayout.panel(1,0xC00B0E16));
         c.fill(x, y, x + panelWidth, y + 2, accent);
         c.drawTextWithShadow(client.textRenderer,
                 Text.literal("PLAYERS NEARBY [" + nearby.size() + "]"), x + 5, y + 6, accent);
@@ -616,7 +616,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (entry == null) return;
         int ping = Math.max(0, entry.getLatency());
         int x = 10, y = client.getWindow().getScaledHeight() - 62;
-        c.fill(x - 4, y - 3, x + 88, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x + 88, y + 13, HudLayout.panel(3,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("PING  " + ping + " ms"), x, y, 0xFFE9EDF7);
     }
@@ -625,7 +625,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
                 .map(key -> key.getValue().toString()).orElse("unknown");
         int x = 10, y = client.getWindow().getScaledHeight() - 77;
-        c.fill(x - 4, y - 3, x + 170, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x + 170, y + 13, HudLayout.panel(4,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal("BIOME  " + biome), x, y, 0xFFE9EDF7);
     }
