@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
-    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "INFO"};
+    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "INFO"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -88,6 +88,15 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY + 86, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
             row(c, cx, rowY + 129, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
             row(c, cx, rowY + 172, "PET COMPANION", "Floating particle companion at your side", HellyVisualsClient.petCompanionEnabled, mx, my);
+        } else if (page == 5) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "WORLD PARTICLES", "Ambient particles around the player", HellyVisualsClient.worldParticlesEnabled, mx, my);
+            row(c, cx, rowY + 43, "STARFALL", "Falling star trails around you", HellyVisualsClient.starfallEnabled, mx, my);
+            row(c, cx, rowY + 86, "PORTAL FX", "Rotating portal particle ring", HellyVisualsClient.portalFxEnabled, mx, my);
+        } else if (page == 6) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "TOTEM FX", "Totem particle pulse around you", HellyVisualsClient.totemFxEnabled, mx, my);
+            row(c, cx, rowY + 43, "ENCHANT FX", "Orbiting enchantment particles", HellyVisualsClient.enchantFxEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -118,7 +127,7 @@ public final class HellyVisualsScreen extends Screen {
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
-        if (page == 0 || page == 1 || page == 2 || page == 4) {
+        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6) {
             int ry = y + 100;
             if (page == 0) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
@@ -136,12 +145,21 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.biomeHudEnabled = !HellyVisualsClient.biomeHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.keystrokesEnabled = !HellyVisualsClient.keystrokesEnabled;
                 else return super.mouseClicked(mx, my, button);
-            } else {
+            } else if (page == 4) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 172)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else if (page == 5) {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
+                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.starfallEnabled = !HellyVisualsClient.starfallEnabled;
+                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.portalFxEnabled = !HellyVisualsClient.portalFxEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             return true;
