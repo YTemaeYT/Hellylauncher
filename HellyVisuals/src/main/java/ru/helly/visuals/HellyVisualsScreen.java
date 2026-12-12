@@ -175,7 +175,40 @@ public final class HellyVisualsScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        int ry = y + 100;
+        if (page == 3) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+            else if (insideRow(mx,my,cx,ry+36)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+            else if (insideRow(mx,my,cx,ry+108)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+            else if (insideRow(mx,my,cx,ry+144)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+            else return super.mouseClicked(mx,my,button);
+        } else if (page == 4) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
+            else if (insideRow(mx,my,cx,ry+43)) HellyVisualsClient.starfallEnabled = !HellyVisualsClient.starfallEnabled;
+            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.portalFxEnabled = !HellyVisualsClient.portalFxEnabled;
+            else return super.mouseClicked(mx,my,button);
+        } else if (page == 5) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
+            else if (insideRow(mx,my,cx,ry+36)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
+            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.crystalHeldEnabled = !HellyVisualsClient.crystalHeldEnabled;
+            else if (insideRow(mx,my,cx,ry+108)) HellyVisualsClient.dropFxEnabled = !HellyVisualsClient.dropFxEnabled;
+            else if (insideRow(mx,my,cx,ry+144)) HellyVisualsClient.rareItemGlowEnabled = !HellyVisualsClient.rareItemGlowEnabled;
+            else return super.mouseClicked(mx,my,button);
+        } else if (page == 6) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.auroraEnabled = !HellyVisualsClient.auroraEnabled;
+            else if (insideRow(mx,my,cx,ry+36)) HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
+            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
+            else if (insideRow(mx,my,cx,ry+108)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
+            else return super.mouseClicked(mx,my,button);
+        } else if (page == 7) {
+            if (insideRow(mx,my,cx,ry)) HellyVisualsClient.landingFxEnabled = !HellyVisualsClient.landingFxEnabled;
+            else if (insideRow(mx,my,cx,ry+36)) HellyVisualsClient.waterFxEnabled = !HellyVisualsClient.waterFxEnabled;
+            else if (insideRow(mx,my,cx,ry+72)) HellyVisualsClient.movementDustEnabled = !HellyVisualsClient.movementDustEnabled;
+            else return super.mouseClicked(mx,my,button);
+        } else return super.mouseClicked(mx,my,button);
+        HellyVisualsClient.saveConfig();
+        return true;
     }
 
     private boolean insideRow(double mx, double my, int rx, int ry) {
