@@ -29,16 +29,24 @@ public final class HudDesignerScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "DRAG THE PREVIEW TO MOVE YOUR HUD", 24, 39, 0xFF9AA7BC);
 
         // Preview the exact compact HUD group used in-game.
+        context.getMatrices().push();
+        context.getMatrices().translate(x * (1.0f - HellyVisualsClient.hudScale), y * (1.0f - HellyVisualsClient.hudScale), 0);
+        context.getMatrices().scale(HellyVisualsClient.hudScale, HellyVisualsClient.hudScale, 1.0f);
         context.fill(x - 5, y - 5, x + 150, y + 42, 0xDD0B0A12);
         context.fill(x - 5, y - 5, x + 150, y - 3, accent);
         context.drawTextWithShadow(textRenderer, "HELLY  /  144 FPS", x, y, accent);
         context.drawTextWithShadow(textRenderer, "X 120.5  Y 64.0  Z -38.2", x, y + 13, 0xFFE7E3EF);
         context.drawTextWithShadow(textRenderer, "FACING  N", x, y + 26, 0xFFE7E3EF);
-        context.drawTextWithShadow(textRenderer, "X " + x + "   Y " + y, x, y + 49, 0xFF9AA7BC);
+        context.getMatrices().pop();
+        context.drawTextWithShadow(textRenderer, "X " + x + "   Y " + y + "   SCALE " + Math.round(HellyVisualsClient.hudScale * 100) + "%", 24, 67, 0xFF9AA7BC);
 
         int resetY = height - 42;
         context.fill(12, resetY, 112, resetY + 28, 0xFF252D40);
         context.drawTextWithShadow(textRenderer, "RESET", 43, resetY + 10, 0xFFFFFFFF);
+        context.fill(width / 2 - 62, resetY, width / 2 - 8, resetY + 28, 0xFF252D40);
+        context.drawTextWithShadow(textRenderer, "-", width / 2 - 42, resetY + 10, 0xFFFFFFFF);
+        context.fill(width / 2 + 8, resetY, width / 2 + 62, resetY + 28, 0xFF252D40);
+        context.drawTextWithShadow(textRenderer, "+", width / 2 + 30, resetY + 10, 0xFFFFFFFF);
         context.fill(width - 112, resetY, width - 12, resetY + 28, accent);
         context.drawTextWithShadow(textRenderer, "DONE", width - 76, resetY + 10, 0xFF10131A);
         super.render(context, mouseX, mouseY, delta);
@@ -51,6 +59,17 @@ public final class HudDesignerScreen extends Screen {
         if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= 12 && mouseX <= 112) {
             HellyVisualsClient.hudX = 10;
             HellyVisualsClient.hudY = 10;
+            HellyVisualsClient.hudScale = 1.0f;
+            HellyVisualsClient.saveConfig();
+            return true;
+        }
+        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= width / 2 - 62 && mouseX <= width / 2 - 8) {
+            HellyVisualsClient.hudScale = Math.max(0.65f, HellyVisualsClient.hudScale - 0.05f);
+            HellyVisualsClient.saveConfig();
+            return true;
+        }
+        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= width / 2 + 8 && mouseX <= width / 2 + 62) {
+            HellyVisualsClient.hudScale = Math.min(1.6f, HellyVisualsClient.hudScale + 0.05f);
             HellyVisualsClient.saveConfig();
             return true;
         }
