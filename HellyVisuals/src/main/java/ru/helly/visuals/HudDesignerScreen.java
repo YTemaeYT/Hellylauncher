@@ -25,7 +25,9 @@ public final class HudDesignerScreen extends Screen {
             case 5 -> 10;
             case 6,7,8 -> HellyVisualsClient.hudX;
             case 11 -> (sw-166)/2;
-            default -> HellyVisualsClient.hudX;
+            case 19 -> Math.max(4,sw-184);
+            case 20 -> Math.max(4,sw-124);
+            default -> 10;
         };
     }
     private int baseY(int id){
@@ -41,13 +43,21 @@ public final class HudDesignerScreen extends Screen {
             case 8 -> HellyVisualsClient.hudY+88;
             case 10 -> sh-98;
             case 12 -> sh-48;
+            case 13 -> sh-118;
+            case 14 -> sh-99;
+            case 15 -> sh-80;
+            case 16 -> sh-61;
+            case 17 -> sh-42;
+            case 18 -> sh-23;
+            case 19 -> sh-38;
+            case 20 -> 12;
             default -> HellyVisualsClient.hudY;
         };
     }
     private int px(int id){return baseX(id)+HudLayout.DX[id];}
     private int py(int id){return baseY(id)+HudLayout.DY[id];}
-    private int cardW(int id){return switch(id){case 0->155;case 1,4->180;case 2->136;case 3->92;case 5->63;case 6->76;case 7->104;case 8->86;case 9->150;case 10->162;case 11->166;case 12->126;default->118;};}
-    private int cardH(int id){return switch(id){case 0->47;case 1->180;case 2->53;case 3,4,6,7,8->16;case 5->63;case 9->120;case 10,11->39;case 12->20;default->20;};}
+    private int cardW(int id){return switch(id){case 0->155;case 1,4->180;case 2->136;case 3->92;case 5->63;case 6->76;case 7->104;case 8->86;case 9->150;case 10->162;case 11->166;case 12->126;case 13,14,15,16,17,18->130;case 19->174;case 20->116;default->118;};}
+    private int cardH(int id){return switch(id){case 0->47;case 1->180;case 2->53;case 3,4,6,7,8->16;case 5->63;case 9->120;case 10,11->39;case 12->20;case 13,14,15->21;case 16,17,18,19->18;case 20->44;default->20;};}
 
     @Override public void render(DrawContext c,int mx,int my,float delta){
         renderBackground(c,mx,my,delta);
