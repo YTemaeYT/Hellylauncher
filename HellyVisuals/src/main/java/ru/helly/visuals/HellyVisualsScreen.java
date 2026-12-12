@@ -58,6 +58,7 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
             row(c, cx, rowY + 43, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
             row(c, cx, rowY + 86, "SMOOTH ZOOM", "Hold C for smooth optical zoom", HellyVisualsClient.zoomEnabled, mx, my);
+            row(c, cx, rowY + 129, "FULLBRIGHT", "Maximum client-side brightness", HellyVisualsClient.fullbrightEnabled, mx, my);
         } else if (page == 1) {
             String[] labels = {"HUD PANEL  [RMB: SETTINGS]", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER", "HUD DESIGNER", "CUSTOM HAND", "POTION HUD", "HELD ITEM HUD", "TARGET HUD", "HEALTH HUD", "FOOD HUD", "EXPERIENCE HUD", "TOTEM COUNTER", "PEARL COUNTER", "GOLDEN APPLE COUNTER", "DIMENSION HUD", "FPS GRAPH"};
             String[] hints = {"FPS and player information", "Show or hide XYZ coordinates", "Facing direction indicator", "Armor durability on screen", "Food saturation value", "Network latency in milliseconds", "Current biome identifier", "Live WASD, Space and Shift display", "In-game time", "Horizontal movement speed", "Current Minecraft world day", "Drag and position HUD elements on screen", "Edit first-person item position, scale and rotation", "Active potion effects and remaining time", "Main and offhand item durability", "Health panel for the entity under your crosshair", "Health value and live bar", "Hunger and saturation bar", "Experience level and progress", "Totems in inventory", "Ender pearls in inventory", "Golden apples in inventory", "Current dimension identifier", "Live FPS history graph"};
@@ -173,6 +174,7 @@ public final class HellyVisualsScreen extends Screen {
             if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
             else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.toggleFreelook(net.minecraft.client.MinecraftClient.getInstance());
             else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.zoomEnabled = !HellyVisualsClient.zoomEnabled;
+            else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.fullbrightEnabled = !HellyVisualsClient.fullbrightEnabled;
             else return super.mouseClicked(mx, my, button);
             HellyVisualsClient.saveConfig();
             return true;
