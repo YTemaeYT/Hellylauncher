@@ -21,11 +21,21 @@ public abstract class HeldItemRendererMixin {
                                          float equipProgress, MatrixStack matrices,
                                          VertexConsumerProvider vertexConsumers, int light,
                                          CallbackInfo ci) {
+        matrices.push();
         if (!HellyVisualsClient.customHandEnabled || item.isEmpty()) return;
         matrices.translate(HellyVisualsClient.handOffsetX,
                 HellyVisualsClient.handOffsetY, HellyVisualsClient.handOffsetZ);
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(HellyVisualsClient.handRotation));
         matrices.scale(HellyVisualsClient.handScale,
                 HellyVisualsClient.handScale, HellyVisualsClient.handScale);
+    }
+
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    private void hellyvisuals$restoreHandMatrix(AbstractClientPlayerEntity player, float tickProgress, float pitch,
+                                                Hand hand, float swingProgress, ItemStack item,
+                                                float equipProgress, MatrixStack matrices,
+                                                VertexConsumerProvider vertexConsumers, int light,
+                                                CallbackInfo ci) {
+        matrices.pop();
     }
 }
