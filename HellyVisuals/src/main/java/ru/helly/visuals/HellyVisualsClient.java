@@ -32,8 +32,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean zoomEnabled = true;
     public static boolean fullbrightEnabled = false;
     public static boolean itemAnimationEnabled = false;
-    private static double savedGamma = 1.0;
-    private static boolean gammaCaptured;
     public static float zoomCurrent = 1.0f;
     private static final float ZOOM_FACTOR = 0.18f;
     public static float freelookYaw;
@@ -259,13 +257,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (gDown && !wasGDown && client.player != null) toggleFreelook(client);
         if (freelookEnabled && (client.player == null || client.world == null)) freelookEnabled = false;
         tickVisualEffects(client);
-        if (fullbrightEnabled) {
-            if (!gammaCaptured) { savedGamma = client.options.getGamma().getValue(); gammaCaptured = true; }
-            client.options.getGamma().setValue(1.0);
-        } else if (gammaCaptured) {
-            client.options.getGamma().setValue(savedGamma);
-            gammaCaptured = false;
-        }
         float zoomTarget = zoomEnabled && GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS ? ZOOM_FACTOR : 1.0f;
         zoomCurrent += (zoomTarget - zoomCurrent) * 0.38f;
         if (Math.abs(zoomTarget - zoomCurrent) < 0.002f) zoomCurrent = zoomTarget;

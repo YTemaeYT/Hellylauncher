@@ -10,7 +10,8 @@
     "CameraMixin",
     "GameRendererMixin",
     "HeldItemRendererMixin",
-    "CosmeticRenderMixin"
+    "CosmeticRenderMixin",
+    "FullbrightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
