@@ -8,8 +8,7 @@
     "InGameHudMixin",
     "MouseMixin",
     "CameraMixin",
-    "HeldItemRendererMixin",
-    "ChatScreenMixin"
+    "HeldItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
