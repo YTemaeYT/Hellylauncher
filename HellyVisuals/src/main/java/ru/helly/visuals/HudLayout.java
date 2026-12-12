@@ -38,6 +38,8 @@ public final class HudLayout {
         for(int i=0;i<COUNT;i++){p.setProperty("x"+i,""+DX[i]);p.setProperty("y"+i,""+DY[i]);p.setProperty("s"+i,""+SCALE[i]);p.setProperty("c"+i,""+TINT[i]);p.setProperty("a"+i,""+ALPHA[i]);}
         try{Files.createDirectories(path().getParent());try(OutputStream out=Files.newOutputStream(path())){p.store(out,"HellyVisuals individual HUD layout");}}catch(IOException ignored){}
     }
+    public static int accent(int id,int fallback) { return TINT[id] < 0 ? fallback : TINT[id]; }
+    public static int panel(int id,int color) { int a=(color>>>24)&255; a=a*ALPHA[id]/100; return (color&0x00FFFFFF)|(a<<24); }
     public static void draw(DrawContext c,int id,Runnable renderer) {
         c.getMatrices().push();
         c.getMatrices().translate(DX[id],DY[id],0);
