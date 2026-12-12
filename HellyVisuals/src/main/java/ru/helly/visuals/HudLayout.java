@@ -8,7 +8,7 @@ import java.util.Properties;
 
 /** Independent persistent layout for every HUD widget. */
 public final class HudLayout {
-    public static final String[] NAMES = {"MAIN HUD","BETTER NEAR","ARMOR HUD","PING HUD","BIOME HUD","KEYSTROKES","WORLD CLOCK","SPEEDOMETER","DAY COUNTER","POTION HUD","HELD ITEM HUD","TARGET HUD","SATURATION"};
+    public static final String[] NAMES = {"MAIN HUD","BETTER NEAR","ARMOR HUD","PING HUD","BIOME HUD","KEYSTROKES","WORLD CLOCK","SPEEDOMETER","DAY COUNTER","POTION HUD","HELD ITEM HUD","TARGET HUD","SATURATION","HEALTH HUD","FOOD HUD","XP HUD","TOTEM COUNTER","PEARL COUNTER","GAPPLE COUNTER","DIMENSION HUD","FPS GRAPH"};
     public static final int COUNT = NAMES.length;
     public static final int[] DX = new int[COUNT], DY = new int[COUNT];
     public static final float[] SCALE = new float[COUNT];
