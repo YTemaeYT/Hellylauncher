@@ -140,7 +140,7 @@ public abstract class CosmeticRenderMixin {
     private static void texturedVertex(VertexConsumer out, Entry entry, float x, float y, float z,
                                        float red, float green, float blue, float u, float v, int light) {
         out.vertex(entry, x, y, z).color(red, green, blue, 1.0f).texture(u, v)
-                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0f, 0.0f, 1.0f).next();
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0f, 0.0f, 1.0f);
     }
     private static void renderHalo(MatrixStack matrices, VertexConsumer vertices, float age,
                                    float r, float g, float b, int light) {
