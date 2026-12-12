@@ -65,6 +65,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static int theme = 0;
     public static int hudX = 10;
     public static int hudY = 10;
+    public static int hudPreset = 0;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
 
     private static boolean wasRightShiftDown;
@@ -121,6 +122,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
             hudX = Integer.parseInt(p.getProperty("hudX", "10"));
             hudY = Integer.parseInt(p.getProperty("hudY", "10"));
+            hudPreset = Math.floorMod(Integer.parseInt(p.getProperty("hudPreset", "0")), 3);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
         }
@@ -163,6 +165,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("theme", Integer.toString(theme));
         p.setProperty("hudX", Integer.toString(hudX));
         p.setProperty("hudY", Integer.toString(hudY));
+        p.setProperty("hudPreset", Integer.toString(hudPreset));
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -348,6 +351,31 @@ public final class HellyVisualsClient implements ClientModInitializer {
         }
         lastX = px; lastY = py; lastZ = pz;
         hasLastPosition = true;
+    }
+
+
+    public static void applyHudPreset(int preset) {
+        hudPreset = Math.floorMod(preset, 3);
+        if (hudPreset == 0) {
+            hudEnabled = true; coordinatesEnabled = true; compassEnabled = true;
+            armorHudEnabled = true; pingHudEnabled = true; saturationEnabled = false;
+            biomeHudEnabled = false; keystrokesEnabled = false;
+            worldClockEnabled = false; speedometerEnabled = false; dayCounterEnabled = false;
+            hudX = 10; hudY = 10; theme = 0;
+        } else if (hudPreset == 1) {
+            hudEnabled = true; coordinatesEnabled = true; compassEnabled = true;
+            armorHudEnabled = true; pingHudEnabled = true; saturationEnabled = true;
+            biomeHudEnabled = true; keystrokesEnabled = true;
+            worldClockEnabled = true; speedometerEnabled = true; dayCounterEnabled = false;
+            hudX = 10; hudY = 10; theme = 1;
+        } else {
+            hudEnabled = true; coordinatesEnabled = false; compassEnabled = false;
+            armorHudEnabled = false; pingHudEnabled = false; saturationEnabled = false;
+            biomeHudEnabled = false; keystrokesEnabled = false;
+            worldClockEnabled = false; speedometerEnabled = false; dayCounterEnabled = false;
+            hudX = 10; hudY = 10; theme = 3;
+        }
+        saveConfig();
     }
 
     public static void toggleFreelook(MinecraftClient client) {
