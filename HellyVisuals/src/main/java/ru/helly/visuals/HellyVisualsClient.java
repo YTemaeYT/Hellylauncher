@@ -4,6 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
@@ -42,6 +44,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean portalFxEnabled = false;
     public static boolean totemFxEnabled = false;
     public static boolean enchantFxEnabled = false;
+    public static boolean crystalHeldEnabled = false;
+    public static boolean dropFxEnabled = false;
+    public static boolean rareItemGlowEnabled = false;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
     private static boolean hasLastPosition;
@@ -87,6 +92,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
             portalFxEnabled = Boolean.parseBoolean(p.getProperty("portalFx", "false"));
             totemFxEnabled = Boolean.parseBoolean(p.getProperty("totemFx", "false"));
             enchantFxEnabled = Boolean.parseBoolean(p.getProperty("enchantFx", "false"));
+            crystalHeldEnabled = Boolean.parseBoolean(p.getProperty("crystalHeld", "false"));
+            dropFxEnabled = Boolean.parseBoolean(p.getProperty("dropFx", "false"));
+            rareItemGlowEnabled = Boolean.parseBoolean(p.getProperty("rareItemGlow", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
@@ -114,6 +122,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("portalFx", Boolean.toString(portalFxEnabled));
         p.setProperty("totemFx", Boolean.toString(totemFxEnabled));
         p.setProperty("enchantFx", Boolean.toString(enchantFxEnabled));
+        p.setProperty("crystalHeld", Boolean.toString(crystalHeldEnabled));
+        p.setProperty("dropFx", Boolean.toString(dropFxEnabled));
+        p.setProperty("rareItemGlow", Boolean.toString(rareItemGlowEnabled));
         p.setProperty("theme", Integer.toString(theme));
         Path path = configPath();
         try {
@@ -225,6 +236,26 @@ public final class HellyVisualsClient implements ClientModInitializer {
             for (int i = 0; i < 4; i++) {
                 double a = fxTick * 0.07 + Math.PI * 2.0 * i / 4.0;
                 client.world.addParticle(ParticleTypes.ENCHANT, px + Math.cos(a) * 0.55, py + 0.9 + (i % 2) * 0.45, pz + Math.sin(a) * 0.55, 0, 0.04, 0);
+            }
+        }
+        ItemStack held = player.getMainHandStack();
+        if (crystalHeldEnabled && held.isOf(Items.END_CRYSTAL) && fxTick % 4 == 0) {
+            double angle = fxTick * 0.13;
+            for (int i = 0; i < 5; i++) {
+                double a = angle + Math.PI * 2.0 * i / 5.0;
+                client.world.addParticle(ParticleTypes.END_ROD, px + Math.cos(a) * 0.48, py + 1.0 + Math.sin(angle + i) * 0.22, pz + Math.sin(a) * 0.48, 0, 0.018, 0);
+            }
+        }
+        if (rareItemGlowEnabled && !held.isEmpty() && held.hasGlint() && fxTick % 5 == 0) {
+            client.world.addParticle(ParticleTypes.WAX_ON, px + (Math.random() - 0.5) * 0.7, py + 1.0 + Math.random() * 0.7, pz + (Math.random() - 0.5) * 0.7, 0, 0.025, 0);
+        }
+        if (dropFxEnabled && fxTick % 8 == 0) {
+            var box = player.getBoundingBox().expand(12.0);
+            for (ItemEntity dropped : client.world.getEntitiesByClass(ItemEntity.class, box, entity -> true)) {
+                if (dropped.isRemoved() || dropped.getStack().isEmpty()) continue;
+                double tx = dropped.getX(), ty = dropped.getY() + 0.25, tz = dropped.getZ();
+                client.world.addParticle(dropped.getStack().hasGlint() ? ParticleTypes.END_ROD : ParticleTypes.HAPPY_VILLAGER,
+                        tx, ty, tz, 0, 0.025, 0);
             }
         }
         if (petCompanionEnabled && fxTick % 4 == 0) {
