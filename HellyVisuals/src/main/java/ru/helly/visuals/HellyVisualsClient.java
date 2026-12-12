@@ -312,17 +312,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
             client.world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py + 0.12, pz, 0.0, 0.015, 0.0);
             client.world.addParticle(ParticleTypes.END_ROD, px, py + 0.35, pz, 0.0, 0.008, 0.0);
         }
-        if (orbitCrystalsEnabled && fxTick % 4 == 0) {
-            double angle = fxTick * 0.12;
-            for (int i = 0; i < 4; i++) {
-                double a = angle + (Math.PI * 2.0 * i / 4.0);
-                double ox = Math.cos(a) * 0.82;
-                double oz = Math.sin(a) * 0.82;
-                double oy = 0.65 + Math.sin(angle * 1.7 + i) * 0.22;
-                client.world.addParticle(ParticleTypes.END_ROD, px + ox, py + oy, pz + oz, 0.0, 0.012, 0.0);
-                client.world.addParticle(ParticleTypes.PORTAL, px + ox, py + oy, pz + oz, 0.0, 0.01, 0.0);
-            }
-        }
 
         if (worldParticlesEnabled && fxTick % 8 == 0) {
             double ox = (Math.random() - 0.5) * 9.0;

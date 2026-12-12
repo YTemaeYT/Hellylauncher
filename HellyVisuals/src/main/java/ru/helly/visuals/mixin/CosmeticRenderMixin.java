@@ -34,7 +34,7 @@ public abstract class CosmeticRenderMixin {
                 || playerState.id != client.player.getId() || playerState.spectator) return;
 
         if (!HellyVisualsClient.wingsFxEnabled && !HellyVisualsClient.haloFxEnabled
-                && !HellyVisualsClient.petCompanionEnabled) return;
+                && !HellyVisualsClient.petCompanionEnabled && !HellyVisualsClient.orbitCrystalsEnabled) return;
 
         int accent = HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme, HellyVisualsClient.THEMES.length)];
         int secondary = 0xFFB9E8FF;
@@ -50,6 +50,9 @@ public abstract class CosmeticRenderMixin {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - playerState.bodyYaw));
         matrices.translate(0.0, 1.38, 0.12);
 
+        if (HellyVisualsClient.orbitCrystalsEnabled) {
+            renderOrbitShards(matrices, vertices, playerState.age, ar, ag, ab, light);
+        }
         if (HellyVisualsClient.wingsFxEnabled) {
             renderWing(matrices, vertices, -1, ar, ag, ab, light);
             renderWing(matrices, vertices, 1, ar, ag, ab, light);
@@ -61,6 +64,26 @@ public abstract class CosmeticRenderMixin {
             renderPet(matrices, vertices, playerState.age, ar, ag, ab, sr, sg, sb, light);
         }
         matrices.pop();
+    }
+
+    private static void renderOrbitShards(MatrixStack matrices, VertexConsumer vertices, float age,
+                                           float r, float g, float b, int light) {
+        for (int i = 0; i < 4; i++) {
+            double angle = age * 0.055 + Math.PI * 0.5 * i;
+            double x = Math.cos(angle) * 0.58;
+            double z = Math.sin(angle) * 0.58;
+            double y = 0.32 + Math.sin(age * 0.09f + i * 1.4f) * 0.12;
+            matrices.push();
+            matrices.translate(x, y, z);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 2.2f + i * 90.0f));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45.0f));
+            float shade = 0.82f + (i % 2) * 0.16f;
+            cube(matrices, vertices, -0.055, -0.11, -0.045, 0.055, 0.11, 0.045,
+                    r * shade, g * shade, b * shade, 0.96f, light);
+            cube(matrices, vertices, -0.085, -0.025, -0.065, 0.085, 0.025, 0.065,
+                    0.72f, 0.88f, 1.0f, 0.82f, light);
+            matrices.pop();
+        }
     }
 
     private static void renderWing(MatrixStack matrices, VertexConsumer vertices, int side,
