@@ -41,7 +41,7 @@ public final class HellyVisualsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "1.21.4  •  FABRIC", x + 13, y + 31, MUTED);
 
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 58 + i * 31;
+            int by = y + 52 + i * 27;
             boolean selected = page == i;
             c.fill(x + 8, by - 5, x + 104, by + 19, selected ? 0xFF252D40 : 0x00101010);
             if (selected) c.fill(x + 8, by - 5, x + 11, by + 19, a);
@@ -84,10 +84,10 @@ public final class HellyVisualsScreen extends Screen {
         } else if (page == 4) {
             int rowY = y + 100;
             row(c, cx, rowY, "TRAIL FX", "Soul flame and end-rod trail while moving", HellyVisualsClient.trailFxEnabled, mx, my);
-            row(c, cx, rowY + 43, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
-            row(c, cx, rowY + 86, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
-            row(c, cx, rowY + 129, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
-            row(c, cx, rowY + 172, "PET COMPANION", "Floating particle companion at your side", HellyVisualsClient.petCompanionEnabled, mx, my);
+            row(c, cx, rowY + 36, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
+            row(c, cx, rowY + 72, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
+            row(c, cx, rowY + 108, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
+            row(c, cx, rowY + 144, "PET COMPANION", "Floating particle companion at your side", HellyVisualsClient.petCompanionEnabled, mx, my);
         } else if (page == 5) {
             int rowY = y + 100;
             row(c, cx, rowY, "WORLD PARTICLES", "Ambient particles around the player", HellyVisualsClient.worldParticlesEnabled, mx, my);
@@ -123,7 +123,7 @@ public final class HellyVisualsScreen extends Screen {
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 53 + i * 31;
+            int by = y + 47 + i * 27;
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
@@ -147,10 +147,10 @@ public final class HellyVisualsScreen extends Screen {
                 else return super.mouseClicked(mx, my, button);
             } else if (page == 4) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
-                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 172)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
                 else return super.mouseClicked(mx, my, button);
             } else if (page == 5) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
