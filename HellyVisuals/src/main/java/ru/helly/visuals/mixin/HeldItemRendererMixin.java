@@ -3,7 +3,7 @@ package ru.helly.visuals.mixin;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.RotationAxis;
@@ -16,7 +16,7 @@ import ru.helly.visuals.HellyVisualsClient;
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
-    private void hellyvisuals$customHand(PlayerEntity player, float tickProgress, float pitch,
+    private void hellyvisuals$customHand(AbstractClientPlayerEntity player, float tickProgress, float pitch,
                                          Hand hand, float swingProgress, ItemStack item,
                                          float equipProgress, MatrixStack matrices,
                                          VertexConsumerProvider vertexConsumers, int light,
