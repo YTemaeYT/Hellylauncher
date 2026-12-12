@@ -145,7 +145,7 @@ public final class HellyVisualsScreen extends Screen {
             if (mx >= x + 128 && mx <= x + w - 9 && my >= top && my <= bottom) {
                 int index = (int) ((my - top + interfaceScroll) / 34);
                 if (index >= 0 && index < 16) {
-                    if (index == 11) net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen());
+                    if (index == 11) net.minecraft.client.MinecraftClient.getInstance().setScreen(new HudDesignerScreen(this));
                     else if (index == 12) net.minecraft.client.MinecraftClient.getInstance().setScreen(new HandSettingsScreen(this));
                     else net.minecraft.client.MinecraftClient.getInstance().setScreen(new FeatureSettingsScreen(this, index));
                     return true;
