@@ -24,7 +24,6 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean armorHudEnabled = true;
     public static boolean saturationEnabled = false;
     public static int nearRange = 100;
-    public static int nearScale = 100;
     public static int theme = 0;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
     private KeyBinding menuKey;
@@ -42,10 +41,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) client.setScreen(new HellyVisualsScreen());
             while (nearScaleKey.wasPressed()) {
-                int[] scales = {50, 75, 100, 125, 150};
+                int[] ranges = {50, 75, 100, 125, 150};
                 int next = 0;
-                for (int i = 0; i < scales.length; i++) if (scales[i] == nearScale) next = (i + 1) % scales.length;
-                nearScale = scales[next];
+                for (int i = 0; i < ranges.length; i++) if (ranges[i] == nearRange) next = (i + 1) % ranges.length;
+                nearRange = ranges[next];
             }
         });
 
