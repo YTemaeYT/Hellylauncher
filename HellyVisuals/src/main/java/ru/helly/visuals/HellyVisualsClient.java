@@ -29,6 +29,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean compassEnabled = true;
     public static boolean betterNearEnabled = true;
     public static boolean freelookEnabled = false;
+    public static boolean zoomEnabled = true;
+    public static float zoomCurrent = 1.0f;
+    private static final float ZOOM_FACTOR = 0.18f;
     public static float freelookYaw;
     public static float freelookPitch;
     public static boolean armorHudEnabled = true;
@@ -115,6 +118,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
             coordinatesEnabled = Boolean.parseBoolean(p.getProperty("coordinates", "true"));
             compassEnabled = Boolean.parseBoolean(p.getProperty("compass", "true"));
             betterNearEnabled = Boolean.parseBoolean(p.getProperty("betterNear", "true"));
+            zoomEnabled = Boolean.parseBoolean(p.getProperty("zoomEnabled", "true"));
             armorHudEnabled = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
             saturationEnabled = Boolean.parseBoolean(p.getProperty("saturation", "false"));
             pingHudEnabled = Boolean.parseBoolean(p.getProperty("pingHud", "true"));
@@ -176,6 +180,7 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("coordinates", Boolean.toString(coordinatesEnabled));
         p.setProperty("compass", Boolean.toString(compassEnabled));
         p.setProperty("betterNear", Boolean.toString(betterNearEnabled));
+        p.setProperty("zoomEnabled", Boolean.toString(zoomEnabled));
         p.setProperty("armorHud", Boolean.toString(armorHudEnabled));
         p.setProperty("saturation", Boolean.toString(saturationEnabled));
         p.setProperty("pingHud", Boolean.toString(pingHudEnabled));
@@ -246,6 +251,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (gDown && !wasGDown && client.player != null) toggleFreelook(client);
         if (freelookEnabled && (client.player == null || client.world == null)) freelookEnabled = false;
         tickVisualEffects(client);
+        float zoomTarget = zoomEnabled && GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS ? ZOOM_FACTOR : 1.0f;
+        zoomCurrent += (zoomTarget - zoomCurrent) * 0.38f;
+        if (Math.abs(zoomTarget - zoomCurrent) < 0.002f) zoomCurrent = zoomTarget;
         if (client.player != null && ++fpsHistoryTick % 5 == 0) {
             fpsHistory[fpsHistoryIndex] = Math.max(0, client.getCurrentFps());
             fpsHistoryIndex = (fpsHistoryIndex + 1) % fpsHistory.length;
