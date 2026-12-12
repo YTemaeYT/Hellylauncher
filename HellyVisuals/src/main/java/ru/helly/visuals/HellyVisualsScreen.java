@@ -75,7 +75,7 @@ public final class HellyVisualsScreen extends Screen {
                 c.drawTextWithShadow(textRenderer, names[i] + (active ? "  ✓" : ""), bx + 12, by + 11, WHITE);
             }
         } else {
-            c.drawTextWithShadow(textRenderer, "HELYVISUALS", cx, y + 108, WHITE);
+            c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
             c.drawTextWithShadow(textRenderer, "Fabric 1.21.4  •  Java 21", cx, y + 145, MUTED);
             c.drawTextWithShadow(textRenderer, "Right Shift  /  Open and close", cx, y + 174, a);
