@@ -5,120 +5,127 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-/** Drag-and-drop editor for the primary HUD group. */
+/** Visual editor: drag any widget independently; right-click opens its settings. */
 public final class HudDesignerScreen extends Screen {
-    private boolean dragging;
-    private int dragOffsetX;
-    private int dragOffsetY;
+    private int selected = 0;
+    private boolean dragging = false;
+    private int grabX, grabY;
+    private boolean settingsOpen = false;
+    private static final int CARD_W=118, CARD_H=20;
 
-    public HudDesignerScreen() {
-        super(Text.literal("HellyVisuals HUD Designer"));
+    public HudDesignerScreen(){ super(Text.literal("HellyVisuals HUD Editor")); }
+
+    private int baseX(int id){
+        int sw=width, sh=height;
+        return switch(id){
+            case 1 -> Math.max(4,sw-184);
+            case 2,3,4,9,10,12 -> 10;
+            case 5 -> 10;
+            case 6,7,8 -> HellyVisualsClient.hudX;
+            case 11 -> (sw-166)/2;
+            default -> HellyVisualsClient.hudX;
+        };
+    }
+    private int baseY(int id){
+        int sh=height;
+        return switch(id){
+            case 1,9,11 -> 12;
+            case 2 -> sh-80;
+            case 3 -> sh-62;
+            case 4 -> sh-77;
+            case 5 -> 66;
+            case 6 -> HellyVisualsClient.hudY+52;
+            case 7 -> HellyVisualsClient.hudY+70;
+            case 8 -> HellyVisualsClient.hudY+88;
+            case 10 -> sh-98;
+            case 12 -> sh-48;
+            default -> HellyVisualsClient.hudY;
+        };
+    }
+    private int px(int id){return baseX(id)+HudLayout.DX[id];}
+    private int py(int id){return baseY(id)+HudLayout.DY[id];}
+
+    @Override public void render(DrawContext c,int mx,int my,float delta){
+        renderBackground(c,mx,my,delta);
+        int accent=HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme,HellyVisualsClient.THEMES.length)];
+        c.fill(0,0,width,height,0x99060A12);
+        c.fill(10,10,width-10,46,0xF20F1520); c.fill(10,10,width-10,12,accent);
+        c.drawTextWithShadow(textRenderer,"HUD EDITOR  /  HELLYVISUALS",20,22,0xFFFFFFFF);
+        c.drawTextWithShadow(textRenderer,"LEFT-DRAG: MOVE     RIGHT-CLICK: SETTINGS",20,34,0xFF9AA7BC);
+        for(int i=0;i<HudLayout.COUNT;i++){
+            int x=px(i), y=py(i);
+            boolean active=i==selected;
+            int color=active?0xEE28384D:0xCC111A28;
+            c.fill(x,y,x+CARD_W,y+CARD_H,color);
+            c.fill(x,y,x+CARD_W,y+2,active?accent:0xFF3B4658);
+            c.drawTextWithShadow(textRenderer,HudLayout.NAMES[i],x+5,y+7,active?0xFFFFFFFF:0xFFD8DFEA);
+        }
+        c.fill(10,height-38,width-10,height-10,0xF20F1520);
+        c.drawTextWithShadow(textRenderer,"SELECTED: "+HudLayout.NAMES[selected]+"   SCALE "+Math.round(HudLayout.SCALE[selected]*100)+"%   OPACITY "+HudLayout.ALPHA[selected]+"%",18,height-28,accent);
+        c.fill(width-90,height-38,width-10,height-10,accent);
+        c.drawTextWithShadow(textRenderer,"DONE",width-65,height-28,0xFF10131A);
+        if(settingsOpen){
+            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-43);
+            c.fill(x,y,x+184,y+86,0xF20B0E16); c.fill(x,y,x+184,y+2,accent);
+            c.drawTextWithShadow(textRenderer,"WIDGET SETTINGS",x+8,y+9,accent);
+            c.drawTextWithShadow(textRenderer,"SCALE  -     +",x+8,y+27,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,"OPACITY  -     +",x+8,y+44,0xFFFFFFFF);
+            c.drawTextWithShadow(textRenderer,"RESET POSITION",x+8,y+63,0xFFB7C0D0);
+        }
+        super.render(c,mx,my,delta);
     }
 
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        int x = HellyVisualsClient.hudX;
-        int y = HellyVisualsClient.hudY;
-        int accent = HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme, HellyVisualsClient.THEMES.length)];
-
-        context.fill(0, 0, width, height, 0x99070A10);
-        context.fill(12, 12, width - 12, 54, 0xF20F1520);
-        context.fill(12, 12, width - 12, 14, accent);
-        context.drawTextWithShadow(textRenderer, "HUD DESIGNER", 24, 25, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "DRAG THE PREVIEW TO MOVE YOUR HUD", 24, 39, 0xFF9AA7BC);
-
-        // Preview the exact compact HUD group used in-game.
-        context.getMatrices().push();
-        context.getMatrices().translate(x * (1.0f - HellyVisualsClient.hudScale), y * (1.0f - HellyVisualsClient.hudScale), 0);
-        context.getMatrices().scale(HellyVisualsClient.hudScale, HellyVisualsClient.hudScale, 1.0f);
-        context.fill(x - 5, y - 5, x + 150, y + 42, 0xDD0B0A12);
-        context.fill(x - 5, y - 5, x + 150, y - 3, accent);
-        context.drawTextWithShadow(textRenderer, "HELLY  /  144 FPS", x, y, accent);
-        context.drawTextWithShadow(textRenderer, "X 120.5  Y 64.0  Z -38.2", x, y + 13, 0xFFE7E3EF);
-        context.drawTextWithShadow(textRenderer, "FACING  N", x, y + 26, 0xFFE7E3EF);
-        context.getMatrices().pop();
-        context.drawTextWithShadow(textRenderer, "X " + x + "   Y " + y + "   SCALE " + Math.round(HellyVisualsClient.hudScale * 100) + "%", 24, 67, 0xFF9AA7BC);
-
-        int resetY = height - 42;
-        context.fill(12, resetY, 112, resetY + 28, 0xFF252D40);
-        context.drawTextWithShadow(textRenderer, "RESET", 43, resetY + 10, 0xFFFFFFFF);
-        context.fill(width / 2 - 62, resetY, width / 2 - 8, resetY + 28, 0xFF252D40);
-        context.drawTextWithShadow(textRenderer, "-", width / 2 - 42, resetY + 10, 0xFFFFFFFF);
-        context.fill(width / 2 + 8, resetY, width / 2 + 62, resetY + 28, 0xFF252D40);
-        context.drawTextWithShadow(textRenderer, "+", width / 2 + 30, resetY + 10, 0xFFFFFFFF);
-        context.fill(width - 112, resetY, width - 12, resetY + 28, accent);
-        context.drawTextWithShadow(textRenderer, "DONE", width - 76, resetY + 10, 0xFF10131A);
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        int resetY = height - 42;
-        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= 12 && mouseX <= 112) {
-            HellyVisualsClient.hudX = 10;
-            HellyVisualsClient.hudY = 10;
-            HellyVisualsClient.hudScale = 1.0f;
-            HellyVisualsClient.saveConfig();
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(button==1){
+            for(int i=HudLayout.COUNT-1;i>=0;i--){
+                if(mx>=px(i)&&mx<=px(i)+CARD_W&&my>=py(i)&&my<=py(i)+CARD_H){
+                    selected=i; settingsOpen=true; return true;
+                }
+            }
             return true;
         }
-        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= width / 2 - 62 && mouseX <= width / 2 - 8) {
-            HellyVisualsClient.hudScale = Math.max(0.65f, HellyVisualsClient.hudScale - 0.05f);
-            HellyVisualsClient.saveConfig();
-            return true;
+        if(button!=0)return super.mouseClicked(mx,my,button);
+        if(settingsOpen){
+            int x=Math.max(12,width/2-92), y=Math.max(54,height/2-43);
+            if(mx>=x&&mx<=x+184&&my>=y+20&&my<=y+39){
+                if(mx<x+96)HudLayout.SCALE[selected]=Math.max(.5f,HudLayout.SCALE[selected]-.05f);
+                else HudLayout.SCALE[selected]=Math.min(2f,HudLayout.SCALE[selected]+.05f);
+                HudLayout.save(); return true;
+            }
+            if(mx>=x&&mx<=x+184&&my>=y+39&&my<=y+58){
+                if(mx<x+96)HudLayout.ALPHA[selected]=Math.max(10,HudLayout.ALPHA[selected]-10);
+                else HudLayout.ALPHA[selected]=Math.min(100,HudLayout.ALPHA[selected]+10);
+                HudLayout.save(); return true;
+            }
+            if(mx>=x&&mx<=x+184&&my>=y+58&&my<=y+82){
+                HudLayout.DX[selected]=0;HudLayout.DY[selected]=0;HudLayout.SCALE[selected]=1f;HudLayout.ALPHA[selected]=100;
+                HudLayout.save();settingsOpen=false;return true;
+            }
+            settingsOpen=false;return true;
         }
-        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= width / 2 + 8 && mouseX <= width / 2 + 62) {
-            HellyVisualsClient.hudScale = Math.min(1.6f, HellyVisualsClient.hudScale + 0.05f);
-            HellyVisualsClient.saveConfig();
-            return true;
-        }
-        if (mouseY >= resetY && mouseY <= resetY + 28 && mouseX >= width - 112 && mouseX <= width - 12) {
-            close();
-            return true;
-        }
-        int x = HellyVisualsClient.hudX;
-        int y = HellyVisualsClient.hudY;
-        if (mouseX >= x - 8 && mouseX <= x + 154 && mouseY >= y - 8 && mouseY <= y + 46) {
-            dragging = true;
-            dragOffsetX = (int) mouseX - x;
-            dragOffsetY = (int) mouseY - y;
-            return true;
+        if(my>=height-38&&mx>=width-90){close();return true;}
+        for(int i=HudLayout.COUNT-1;i>=0;i--){
+            if(mx>=px(i)&&mx<=px(i)+CARD_W&&my>=py(i)&&my<=py(i)+CARD_H){
+                selected=i;dragging=true;grabX=(int)mx-px(i);grabY=(int)my-py(i);return true;
+            }
         }
         return true;
     }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging && button == 0) {
-            HellyVisualsClient.hudX = Math.max(0, Math.min(width - 160, (int) mouseX - dragOffsetX));
-            HellyVisualsClient.hudY = Math.max(60, Math.min(height - 100, (int) mouseY - dragOffsetY));
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
+        if(dragging&&button==0){
+            HudLayout.DX[selected]=Math.max(-width,Math.min(width,(int)mx-grabX-baseX(selected)));
+            HudLayout.DY[selected]=Math.max(-height,Math.min(height,(int)my-grabY-baseY(selected)));
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(mx,my,button,dx,dy);
     }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && dragging) {
-            dragging = false;
-            HellyVisualsClient.saveConfig();
-            return true;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
+    @Override public boolean mouseReleased(double mx,double my,int button){
+        if(button==0&&dragging){dragging=false;HudLayout.save();return true;}
+        return super.mouseReleased(mx,my,button);
     }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            close();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(key==GLFW.GLFW_KEY_ESCAPE){if(settingsOpen){settingsOpen=false;return true;}close();return true;}
+        return super.keyPressed(key,scan,mods);
     }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    @Override public boolean shouldPause(){return false;}
 }
