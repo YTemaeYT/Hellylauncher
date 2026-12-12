@@ -41,7 +41,7 @@ public final class HellyVisualsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "1.21.4  •  FABRIC", x + 13, y + 31, MUTED);
 
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 52 + i * 27;
+            int by = y + 49 + i * 23;
             boolean selected = page == i;
             c.fill(x + 8, by - 5, x + 104, by + 19, selected ? 0xFF252D40 : 0x00101010);
             if (selected) c.fill(x + 8, by - 5, x + 11, by + 19, a);
@@ -137,7 +137,7 @@ public final class HellyVisualsScreen extends Screen {
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 47 + i * 27;
+            int by = y + 44 + i * 23;
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
