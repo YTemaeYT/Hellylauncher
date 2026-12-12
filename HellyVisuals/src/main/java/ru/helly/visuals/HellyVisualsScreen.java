@@ -9,7 +9,8 @@ import org.lwjgl.glfw.GLFW;
 public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
-    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "MOTION", "INFO"};
+    private int interfaceScroll = 0;
+    private static final String[] PAGES = {"VISUALS", "INTERFACE", "STYLE", "FX", "WORLD", "ITEMS", "ATMOS", "MOTION", "INFO"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -41,7 +42,7 @@ public final class HellyVisualsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "1.21.4  •  FABRIC", x + 13, y + 31, MUTED);
 
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 49 + i * 23;
+            int by = y + 49 + i * 25;
             boolean selected = page == i;
             c.fill(x + 8, by - 5, x + 104, by + 19, selected ? 0xFF252D40 : 0x00101010);
             if (selected) c.fill(x + 8, by - 5, x + 11, by + 19, a);
@@ -52,27 +53,20 @@ public final class HellyVisualsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, PAGES[page], cx, y + 60, a);
         c.drawTextWithShadow(textRenderer, "PERSONAL CLIENT CONFIGURATION", cx, y + 73, MUTED);
 
-        if (page == 0 || page == 1) {
+        if (page == 0) {
             int rowY = y + 100;
-            if (page == 0) {
-                row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
-                row(c, cx, rowY + 43, "ARMOR HUD", "Armor durability on screen", HellyVisualsClient.armorHudEnabled, mx, my);
-                row(c, cx, rowY + 86, "SATURATION", "Show food saturation value", HellyVisualsClient.saturationEnabled, mx, my);
-                row(c, cx, rowY + 129, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
-            } else {
-                row(c, cx, rowY, "HUD PANEL", "FPS and player information", HellyVisualsClient.hudEnabled, mx, my);
-                row(c, cx, rowY + 43, "COORDINATES", "Show or hide XYZ coordinates", HellyVisualsClient.coordinatesEnabled, mx, my);
-                row(c, cx, rowY + 86, "COMPASS", "Show or hide facing direction", HellyVisualsClient.compassEnabled, mx, my);
-            }
-        } else if (page == 2) {
-            int rowY = y + 100;
-            row(c, cx, rowY, "PING HUD", "Show network latency in milliseconds", HellyVisualsClient.pingHudEnabled, mx, my);
-            row(c, cx, rowY + 43, "BIOME HUD", "Show current biome identifier", HellyVisualsClient.biomeHudEnabled, mx, my);
-            row(c, cx, rowY + 86, "KEYSTROKES", "Live WASD, Space and Shift display", HellyVisualsClient.keystrokesEnabled, mx, my);
-            row(c, cx, rowY + 129, "WORLD CLOCK", "Show the in-game time", HellyVisualsClient.worldClockEnabled, mx, my);
-            row(c, cx, rowY + 172, "SPEEDOMETER", "Current horizontal movement speed", HellyVisualsClient.speedometerEnabled, mx, my);
-            row(c, cx, rowY + 215, "DAY COUNTER", "Current Minecraft world day", HellyVisualsClient.dayCounterEnabled, mx, my);
-        } else if (page == 3) {
+            row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
+            row(c, cx, rowY + 43, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
+        } else if (page == 1) {
+            String[] labels = {"HUD PANEL", "COORDINATES", "COMPASS", "ARMOR HUD", "SATURATION", "PING HUD", "BIOME HUD", "KEYSTROKES", "WORLD CLOCK", "SPEEDOMETER", "DAY COUNTER"};
+            String[] hints = {"FPS and player information", "Show or hide XYZ coordinates", "Facing direction indicator", "Armor durability on screen", "Food saturation value", "Network latency in milliseconds", "Current biome identifier", "Live WASD, Space and Shift display", "In-game time", "Horizontal movement speed", "Current Minecraft world day"};
+            boolean[] enabled = {HellyVisualsClient.hudEnabled, HellyVisualsClient.coordinatesEnabled, HellyVisualsClient.compassEnabled, HellyVisualsClient.armorHudEnabled, HellyVisualsClient.saturationEnabled, HellyVisualsClient.pingHudEnabled, HellyVisualsClient.biomeHudEnabled, HellyVisualsClient.keystrokesEnabled, HellyVisualsClient.worldClockEnabled, HellyVisualsClient.speedometerEnabled, HellyVisualsClient.dayCounterEnabled};
+            int top = y + 96, bottom = y + h - 36;
+            c.enableScissor(cx, top, x + w - 9, bottom);
+            for (int i = 0; i < labels.length; i++) row(c, cx, top + i * 34 - interfaceScroll, labels[i], hints[i], enabled[i], mx, my);
+            c.disableScissor();
+            c.drawTextWithShadow(textRenderer, "SCROLL TO SEE ALL INTERFACE OPTIONS", cx, y + h - 30, MUTED);
+else if (page == 3) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
             c.drawTextWithShadow(textRenderer, "RADIUS: 300 BLOCKS  |  K: TOGGLE PLAYER LIST", cx, y + 205, MUTED);
             String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
@@ -84,32 +78,32 @@ public final class HellyVisualsScreen extends Screen {
                 c.fill(bx, by, bx + 4, by + 30, HellyVisualsClient.THEMES[i]);
                 c.drawTextWithShadow(textRenderer, names[i] + (active ? "  ✓" : ""), bx + 12, by + 11, WHITE);
             }
-        } else if (page == 4) {
+        } else if (page == 3) {
             int rowY = y + 100;
             row(c, cx, rowY, "TRAIL FX", "Soul flame and end-rod trail while moving", HellyVisualsClient.trailFxEnabled, mx, my);
             row(c, cx, rowY + 36, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
             row(c, cx, rowY + 72, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
             row(c, cx, rowY + 108, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
             row(c, cx, rowY + 144, "PET COMPANION", "Floating particle companion at your side", HellyVisualsClient.petCompanionEnabled, mx, my);
-        } else if (page == 5) {
+        } else if (page == 4) {
             int rowY = y + 100;
             row(c, cx, rowY, "WORLD PARTICLES", "Ambient particles around the player", HellyVisualsClient.worldParticlesEnabled, mx, my);
             row(c, cx, rowY + 43, "STARFALL", "Falling star trails around you", HellyVisualsClient.starfallEnabled, mx, my);
             row(c, cx, rowY + 72, "PORTAL FX", "Rotating portal particle ring", HellyVisualsClient.portalFxEnabled, mx, my);
-        } else if (page == 6) {
+        } else if (page == 5) {
             int rowY = y + 100;
             row(c, cx, rowY, "TOTEM FX", "Totem particle pulse around you", HellyVisualsClient.totemFxEnabled, mx, my);
             row(c, cx, rowY + 36, "ENCHANT FX", "Orbiting enchantment particles", HellyVisualsClient.enchantFxEnabled, mx, my);
             row(c, cx, rowY + 72, "CRYSTAL HELD", "Animated aura while holding an end crystal", HellyVisualsClient.crystalHeldEnabled, mx, my);
             row(c, cx, rowY + 108, "DROP FX", "Particles around dropped items nearby", HellyVisualsClient.dropFxEnabled, mx, my);
             row(c, cx, rowY + 144, "RARE ITEM GLOW", "Extra particles for enchanted held items", HellyVisualsClient.rareItemGlowEnabled, mx, my);
-        } else if (page == 7) {
+        } else if (page == 6) {
             int rowY = y + 100;
             row(c, cx, rowY, "AURORA", "Moving aurora-like particle ribbons overhead", HellyVisualsClient.auroraEnabled, mx, my);
             row(c, cx, rowY + 36, "MAGIC ATMOSPHERE", "Floating magical motes around the player", HellyVisualsClient.magicAtmosphereEnabled, mx, my);
             row(c, cx, rowY + 72, "RAIN FX", "Extra rain drops while the world is raining", HellyVisualsClient.rainFxEnabled, mx, my);
             row(c, cx, rowY + 108, "SKY STARS", "Subtle floating star particles above you", HellyVisualsClient.skyStarsEnabled, mx, my);
-        } else if (page == 8) {
+        } else if (page == 7) {
             int rowY = y + 100;
             row(c, cx, rowY, "LANDING FX", "Dust ring when you land after a jump or fall", HellyVisualsClient.landingFxEnabled, mx, my);
             row(c, cx, rowY + 36, "WATER FX", "Bubbles and splashes while moving underwater", HellyVisualsClient.waterFxEnabled, mx, my);
@@ -140,66 +134,40 @@ public final class HellyVisualsScreen extends Screen {
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < PAGES.length; i++) {
-            int by = y + 44 + i * 23;
+            int by = y + 44 + i * 25;
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
-        if (page == 0 || page == 1 || page == 2 || page == 4 || page == 5 || page == 6 || page == 7 || page == 8) {
+        if (page == 0) {
             int ry = y + 100;
-            if (page == 0) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.armorHudEnabled = !HellyVisualsClient.armorHudEnabled;
-                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.saturationEnabled = !HellyVisualsClient.saturationEnabled;
-                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.toggleFreelook(net.minecraft.client.MinecraftClient.getInstance());
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 1) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
-                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 2) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.pingHudEnabled = !HellyVisualsClient.pingHudEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.biomeHudEnabled = !HellyVisualsClient.biomeHudEnabled;
-                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.keystrokesEnabled = !HellyVisualsClient.keystrokesEnabled;
-                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.worldClockEnabled = !HellyVisualsClient.worldClockEnabled;
-                else if (insideRow(mx, my, cx, ry + 172)) HellyVisualsClient.speedometerEnabled = !HellyVisualsClient.speedometerEnabled;
-                else if (insideRow(mx, my, cx, ry + 215)) HellyVisualsClient.dayCounterEnabled = !HellyVisualsClient.dayCounterEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 4) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
-                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 5) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.worldParticlesEnabled = !HellyVisualsClient.worldParticlesEnabled;
-                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.starfallEnabled = !HellyVisualsClient.starfallEnabled;
-                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.portalFxEnabled = !HellyVisualsClient.portalFxEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 6) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.crystalHeldEnabled = !HellyVisualsClient.crystalHeldEnabled;
-                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.dropFxEnabled = !HellyVisualsClient.dropFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 144)) HellyVisualsClient.rareItemGlowEnabled = !HellyVisualsClient.rareItemGlowEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 7) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.auroraEnabled = !HellyVisualsClient.auroraEnabled;
-                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
-                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.rainFxEnabled = !HellyVisualsClient.rainFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 108)) HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
-                else return super.mouseClicked(mx, my, button);
-            } else if (page == 8) {
-                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.landingFxEnabled = !HellyVisualsClient.landingFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 36)) HellyVisualsClient.waterFxEnabled = !HellyVisualsClient.waterFxEnabled;
-                else if (insideRow(mx, my, cx, ry + 72)) HellyVisualsClient.movementDustEnabled = !HellyVisualsClient.movementDustEnabled;
-                else return super.mouseClicked(mx, my, button);
+            if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
+            else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.toggleFreelook(net.minecraft.client.MinecraftClient.getInstance());
+            else return super.mouseClicked(mx, my, button);
+            HellyVisualsClient.saveConfig();
+            return true;
+        }
+        if (page == 1) {
+            int top = y + 96, bottom = y + h - 36;
+            if (mx < cx || mx > x + w - 9 || my < top || my > bottom) return super.mouseClicked(mx, my, button);
+            int index = (int) ((my - top + interfaceScroll) / 34);
+            switch (index) {
+                case 0 -> HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
+                case 1 -> HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
+                case 2 -> HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
+                case 3 -> HellyVisualsClient.armorHudEnabled = !HellyVisualsClient.armorHudEnabled;
+                case 4 -> HellyVisualsClient.saturationEnabled = !HellyVisualsClient.saturationEnabled;
+                case 5 -> HellyVisualsClient.pingHudEnabled = !HellyVisualsClient.pingHudEnabled;
+                case 6 -> HellyVisualsClient.biomeHudEnabled = !HellyVisualsClient.biomeHudEnabled;
+                case 7 -> HellyVisualsClient.keystrokesEnabled = !HellyVisualsClient.keystrokesEnabled;
+                case 8 -> HellyVisualsClient.worldClockEnabled = !HellyVisualsClient.worldClockEnabled;
+                case 9 -> HellyVisualsClient.speedometerEnabled = !HellyVisualsClient.speedometerEnabled;
+                case 10 -> HellyVisualsClient.dayCounterEnabled = !HellyVisualsClient.dayCounterEnabled;
+                default -> { return super.mouseClicked(mx, my, button); }
             }
             HellyVisualsClient.saveConfig();
             return true;
         }
-        if (page == 3) {
+        if (page == 2) {
             for (int i = 0; i < 4; i++) {
                 int bx = cx + (i % 2) * 142, by = y + 130 + (i / 2) * 42;
                 if (mx >= bx && mx <= bx + 128 && my >= by && my <= by + 30) {
@@ -214,7 +182,7 @@ public final class HellyVisualsScreen extends Screen {
         return mx >= rx && mx <= x + w - 18 && my >= ry && my <= ry + 35;
     }
 
-    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {\n        if (page == 1 && mouseX >= x + 112 && mouseY >= y + 90 && mouseY <= y + h - 30) {\n            interfaceScroll = Math.max(0, Math.min(11 * 34 - (h - 132), interfaceScroll - (int) (verticalAmount * 28)));\n            return true;\n        }\n        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);\n    }\n\n    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
