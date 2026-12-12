@@ -118,7 +118,6 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
-            else return super.mouseClicked(mx, my, button);
             return true;
         }
         if (page == 2) {
