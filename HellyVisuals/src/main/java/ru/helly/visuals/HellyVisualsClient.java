@@ -62,6 +62,17 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean potionHudEnabled = false;
     public static boolean heldItemHudEnabled = false;
     public static boolean targetHudEnabled = false;
+    public static boolean healthHudEnabled = false;
+    public static boolean foodHudEnabled = false;
+    public static boolean experienceHudEnabled = false;
+    public static boolean totemCounterEnabled = false;
+    public static boolean pearlCounterEnabled = false;
+    public static boolean goldenAppleCounterEnabled = false;
+    public static boolean dimensionHudEnabled = false;
+    public static boolean fpsGraphEnabled = false;
+    private static final int[] fpsHistory = new int[48];
+    private static int fpsHistoryIndex;
+    private static int fpsHistoryTick;
     private static boolean wasOnGround = true;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
@@ -135,6 +146,14 @@ public final class HellyVisualsClient implements ClientModInitializer {
             potionHudEnabled = Boolean.parseBoolean(p.getProperty("potionHud", "false"));
             heldItemHudEnabled = Boolean.parseBoolean(p.getProperty("heldItemHud", "false"));
             targetHudEnabled = Boolean.parseBoolean(p.getProperty("targetHud", "false"));
+            healthHudEnabled = Boolean.parseBoolean(p.getProperty("healthHud", "false"));
+            foodHudEnabled = Boolean.parseBoolean(p.getProperty("foodHud", "false"));
+            experienceHudEnabled = Boolean.parseBoolean(p.getProperty("experienceHud", "false"));
+            totemCounterEnabled = Boolean.parseBoolean(p.getProperty("totemCounter", "false"));
+            pearlCounterEnabled = Boolean.parseBoolean(p.getProperty("pearlCounter", "false"));
+            goldenAppleCounterEnabled = Boolean.parseBoolean(p.getProperty("goldenAppleCounter", "false"));
+            dimensionHudEnabled = Boolean.parseBoolean(p.getProperty("dimensionHud", "false"));
+            fpsGraphEnabled = Boolean.parseBoolean(p.getProperty("fpsGraph", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
             hudX = Integer.parseInt(p.getProperty("hudX", "10"));
             hudY = Integer.parseInt(p.getProperty("hudY", "10"));
@@ -188,6 +207,14 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("potionHud", Boolean.toString(potionHudEnabled));
         p.setProperty("heldItemHud", Boolean.toString(heldItemHudEnabled));
         p.setProperty("targetHud", Boolean.toString(targetHudEnabled));
+        p.setProperty("healthHud", Boolean.toString(healthHudEnabled));
+        p.setProperty("foodHud", Boolean.toString(foodHudEnabled));
+        p.setProperty("experienceHud", Boolean.toString(experienceHudEnabled));
+        p.setProperty("totemCounter", Boolean.toString(totemCounterEnabled));
+        p.setProperty("pearlCounter", Boolean.toString(pearlCounterEnabled));
+        p.setProperty("goldenAppleCounter", Boolean.toString(goldenAppleCounterEnabled));
+        p.setProperty("dimensionHud", Boolean.toString(dimensionHudEnabled));
+        p.setProperty("fpsGraph", Boolean.toString(fpsGraphEnabled));
         p.setProperty("theme", Integer.toString(theme));
         p.setProperty("hudX", Integer.toString(hudX));
         p.setProperty("hudY", Integer.toString(hudY));
@@ -219,6 +246,10 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (gDown && !wasGDown && client.player != null) toggleFreelook(client);
         if (freelookEnabled && (client.player == null || client.world == null)) freelookEnabled = false;
         tickVisualEffects(client);
+        if (client.player != null && ++fpsHistoryTick % 5 == 0) {
+            fpsHistory[fpsHistoryIndex] = Math.max(0, client.getCurrentFps());
+            fpsHistoryIndex = (fpsHistoryIndex + 1) % fpsHistory.length;
+        }
 
         if (shiftDown && !wasRightShiftDown && client.currentScreen == null) {
             client.setScreen(new HellyVisualsScreen());
@@ -467,6 +498,14 @@ public final class HellyVisualsClient implements ClientModInitializer {
             c.fill(6,client.getWindow().getScaledHeight()-52,132,client.getWindow().getScaledHeight()-32,HudLayout.panel(12,0xB00B0E16));
             c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),10,client.getWindow().getScaledHeight()-48,HudLayout.accent(12,0xFFFFD18A));
         });
+        if (healthHudEnabled) HudLayout.draw(c,13,()->renderHealthHud(client,c,HudLayout.accent(13,accent)));
+        if (foodHudEnabled) HudLayout.draw(c,14,()->renderFoodHud(client,c,HudLayout.accent(14,accent)));
+        if (experienceHudEnabled) HudLayout.draw(c,15,()->renderExperienceHud(client,c,HudLayout.accent(15,accent)));
+        if (totemCounterEnabled) HudLayout.draw(c,16,()->renderItemCounter(client,c,Items.TOTEM_OF_UNDYING,"TOTEMS",HudLayout.accent(16,accent),16));
+        if (pearlCounterEnabled) HudLayout.draw(c,17,()->renderItemCounter(client,c,Items.ENDER_PEARL,"PEARLS",HudLayout.accent(17,accent),17));
+        if (goldenAppleCounterEnabled) HudLayout.draw(c,18,()->renderItemCounter(client,c,Items.GOLDEN_APPLE,"GOLDEN APPLES",HudLayout.accent(18,accent),18));
+        if (dimensionHudEnabled) HudLayout.draw(c,19,()->renderDimensionHud(client,c,HudLayout.accent(19,accent)));
+        if (fpsGraphEnabled) HudLayout.draw(c,20,()->renderFpsGraph(client,c,HudLayout.accent(20,accent)));
     }
 
     private static void renderPotionHud(MinecraftClient client, DrawContext c, int accent) {
@@ -553,6 +592,74 @@ public final class HellyVisualsClient implements ClientModInitializer {
         c.fill(x - 4, y - 3, x + 100, y + 13, HudLayout.panel(7,0xB00B0E16));
         c.fill(x - 4, y - 3, x - 2, y + 13, accent);
         c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("SPEED  %.2f m/s", speed)), x, y, 0xFFE9EDF7);
+    }
+
+
+    private static void renderHealthHud(MinecraftClient client, DrawContext c, int accent) {
+        float health = client.player.getHealth();
+        float max = Math.max(1.0f, client.player.getMaxHealth());
+        float absorption = client.player.getAbsorptionAmount();
+        int x = 10, y = client.getWindow().getScaledHeight() - 118;
+        c.fill(x - 4, y - 3, x + 126, y + 18, HudLayout.panel(13, 0xC00B0E16));
+        c.fill(x - 4, y - 3, x - 2, y + 18, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("HEALTH  " + String.format("%.1f", health) + "/" + String.format("%.0f", max)
+                + (absorption > 0 ? "  +" + String.format("%.1f", absorption) : "")), x, y, 0xFFE9EDF7);
+        c.fill(x, y + 11, x + 116, y + 15, 0xFF343B49);
+        c.fill(x, y + 11, x + Math.max(0, Math.min(116, Math.round(116 * health / max))), y + 15, health / max <= 0.25f ? 0xFFFF6868 : accent);
+    }
+
+    private static void renderFoodHud(MinecraftClient client, DrawContext c, int accent) {
+        int food = client.player.getHungerManager().getFoodLevel();
+        float saturation = client.player.getHungerManager().getSaturationLevel();
+        int x = 10, y = client.getWindow().getScaledHeight() - 99;
+        c.fill(x - 4, y - 3, x + 126, y + 18, HudLayout.panel(14, 0xC00B0E16));
+        c.fill(x - 4, y - 3, x - 2, y + 18, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("FOOD  " + food + "/20  SAT " + String.format("%.1f", saturation)), x, y, 0xFFE9EDF7);
+        c.fill(x, y + 11, x + 116, y + 15, 0xFF343B49);
+        c.fill(x, y + 11, x + Math.max(0, Math.min(116, food * 116 / 20)), y + 15, accent);
+    }
+
+    private static void renderExperienceHud(MinecraftClient client, DrawContext c, int accent) {
+        int level = client.player.experienceLevel;
+        float progress = client.player.experienceProgress;
+        int x = 10, y = client.getWindow().getScaledHeight() - 80;
+        c.fill(x - 4, y - 3, x + 126, y + 18, HudLayout.panel(15, 0xC00B0E16));
+        c.fill(x - 4, y - 3, x - 2, y + 18, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("EXPERIENCE  LVL " + level + "  " + Math.round(progress * 100) + "%"), x, y, 0xFFE9EDF7);
+        c.fill(x, y + 11, x + 116, y + 15, 0xFF343B49);
+        c.fill(x, y + 11, x + Math.max(0, Math.min(116, Math.round(progress * 116))), y + 15, accent);
+    }
+
+    private static void renderItemCounter(MinecraftClient client, DrawContext c, net.minecraft.item.Item item, String label, int accent, int widget) {
+        int count = client.player.getInventory().count(item);
+        int x = 10;
+        int y = client.getWindow().getScaledHeight() - (61 - (widget - 16) * 19);
+        c.fill(x - 4, y - 3, x + 126, y + 15, HudLayout.panel(widget, 0xC00B0E16));
+        c.fill(x - 4, y - 3, x - 2, y + 15, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal(label + "  " + count), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderDimensionHud(MinecraftClient client, DrawContext c, int accent) {
+        String dimension = client.world.getRegistryKey().getValue().toString();
+        int x = client.getWindow().getScaledWidth() - 184;
+        int y = client.getWindow().getScaledHeight() - 38;
+        c.fill(x - 4, y - 3, x + 174, y + 15, HudLayout.panel(19, 0xC00B0E16));
+        c.fill(x - 4, y - 3, x - 2, y + 15, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("DIMENSION  " + dimension), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderFpsGraph(MinecraftClient client, DrawContext c, int accent) {
+        int x = client.getWindow().getScaledWidth() - 124;
+        int y = 12;
+        c.fill(x - 5, y - 5, x + 116, y + 39, HudLayout.panel(20, 0xC00B0E16));
+        c.fill(x - 5, y - 5, x + 116, y - 3, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("FPS " + client.getCurrentFps()), x, y - 1, 0xFFE9EDF7);
+        for (int i = 0; i < fpsHistory.length; i++) {
+            int value = fpsHistory[(fpsHistoryIndex + i) % fpsHistory.length];
+            int bar = Math.max(1, Math.min(22, value * 22 / 240));
+            int bx = x + i * 2 + 1;
+            c.fill(bx, y + 33 - bar, bx + 1, y + 33, value < 30 ? 0xFFFF6868 : accent);
+        }
     }
 
     private static void renderDayCounter(MinecraftClient client, DrawContext c, int accent) {
