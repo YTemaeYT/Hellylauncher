@@ -69,6 +69,9 @@ public final class HellyVisualsScreen extends Screen {
             row(c, cx, rowY, "PING HUD", "Show network latency in milliseconds", HellyVisualsClient.pingHudEnabled, mx, my);
             row(c, cx, rowY + 43, "BIOME HUD", "Show current biome identifier", HellyVisualsClient.biomeHudEnabled, mx, my);
             row(c, cx, rowY + 86, "KEYSTROKES", "Live WASD, Space and Shift display", HellyVisualsClient.keystrokesEnabled, mx, my);
+            row(c, cx, rowY + 129, "WORLD CLOCK", "Show the in-game time", HellyVisualsClient.worldClockEnabled, mx, my);
+            row(c, cx, rowY + 172, "SPEEDOMETER", "Current horizontal movement speed", HellyVisualsClient.speedometerEnabled, mx, my);
+            row(c, cx, rowY + 215, "DAY COUNTER", "Current Minecraft world day", HellyVisualsClient.dayCounterEnabled, mx, my);
         } else if (page == 3) {
             c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
             c.drawTextWithShadow(textRenderer, "RADIUS: 300 BLOCKS  |  K: TOGGLE PLAYER LIST", cx, y + 205, MUTED);
@@ -158,6 +161,9 @@ public final class HellyVisualsScreen extends Screen {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.pingHudEnabled = !HellyVisualsClient.pingHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.biomeHudEnabled = !HellyVisualsClient.biomeHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.keystrokesEnabled = !HellyVisualsClient.keystrokesEnabled;
+                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.worldClockEnabled = !HellyVisualsClient.worldClockEnabled;
+                else if (insideRow(mx, my, cx, ry + 172)) HellyVisualsClient.speedometerEnabled = !HellyVisualsClient.speedometerEnabled;
+                else if (insideRow(mx, my, cx, ry + 215)) HellyVisualsClient.dayCounterEnabled = !HellyVisualsClient.dayCounterEnabled;
                 else return super.mouseClicked(mx, my, button);
             } else if (page == 4) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
