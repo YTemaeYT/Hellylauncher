@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public final class HellyVisualsScreen extends Screen {
     private int x, y, w, h;
     private int page = 0;
-    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "INFO"};
+    private static final String[] PAGES = {"VISUALS", "HUD", "HUD+", "STYLE", "FX", "INFO"};
     private static final int BG = 0xF20B0D14;
     private static final int PANEL = 0xFF131722;
     private static final int MUTED = 0xFF8993A8;
@@ -81,6 +81,11 @@ public final class HellyVisualsScreen extends Screen {
                 c.fill(bx, by, bx + 4, by + 30, HellyVisualsClient.THEMES[i]);
                 c.drawTextWithShadow(textRenderer, names[i] + (active ? "  ✓" : ""), bx + 12, by + 11, WHITE);
             }
+        } else if (page == 4) {
+            int rowY = y + 100;
+            row(c, cx, rowY, "TRAIL FX", "Soul flame and end-rod trail while moving", HellyVisualsClient.trailFxEnabled, mx, my);
+            row(c, cx, rowY + 43, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
+            c.drawTextWithShadow(textRenderer, "CLIENT-SIDE PARTICLES  /  NO RESOURCE PACK", cx, y + 205, MUTED);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -111,7 +116,7 @@ public final class HellyVisualsScreen extends Screen {
             if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
         }
         int cx = x + 128;
-        if (page == 0 || page == 1 || page == 2) {
+        if (page == 0 || page == 1 || page == 2 || page == 4) {
             int ry = y + 100;
             if (page == 0) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
@@ -124,10 +129,14 @@ public final class HellyVisualsScreen extends Screen {
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
                 else return super.mouseClicked(mx, my, button);
-            } else {
+            } else if (page == 2) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.pingHudEnabled = !HellyVisualsClient.pingHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.biomeHudEnabled = !HellyVisualsClient.biomeHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.keystrokesEnabled = !HellyVisualsClient.keystrokesEnabled;
+                else return super.mouseClicked(mx, my, button);
+            } else {
+                if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             return true;
