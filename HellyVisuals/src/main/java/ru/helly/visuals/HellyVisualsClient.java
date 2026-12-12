@@ -1,12 +1,8 @@
 package ru.helly.visuals;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -23,38 +19,41 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean betterNearEnabled = true;
     public static boolean armorHudEnabled = true;
     public static boolean saturationEnabled = false;
-    public static int nearRange = 100;
+    public static final int nearRange = 300;
     public static int theme = 0;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
-    private KeyBinding menuKey;
-    private KeyBinding nearScaleKey;
+
+    private static boolean wasRightShiftDown;
+    private static boolean wasKDown;
 
     @Override
     public void onInitializeClient() {
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.hellyvisuals.menu", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, "category.hellyvisuals"));
-        nearScaleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.hellyvisuals.near_scale", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_K, "category.hellyvisuals"));
-
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.wasPressed()) client.setScreen(new HellyVisualsScreen());
-            while (nearScaleKey.wasPressed()) {
-                int[] ranges = {50, 75, 100, 125, 150};
-                int next = 0;
-                for (int i = 0; i < ranges.length; i++) if (ranges[i] == nearRange) next = (i + 1) % ranges.length;
-                nearRange = ranges[next];
-            }
-        });
-
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> renderHud(MinecraftClient.getInstance(), drawContext));
+        // Intentionally no Fabric API dependency. Client hooks are provided by the
+        // small Mixin integration declared in hellyvisuals.mixins.json.
     }
 
-    private static void renderHud(MinecraftClient client, net.minecraft.client.gui.DrawContext c) {
+    public static void onClientTick(MinecraftClient client) {
+        if (client == null || client.getWindow() == null) return;
+        long handle = client.getWindow().getHandle();
+        boolean shiftDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        boolean kDown = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_K) == GLFW.GLFW_PRESS;
+
+        if (shiftDown && !wasRightShiftDown && client.currentScreen == null) {
+            client.setScreen(new HellyVisualsScreen());
+        }
+        if (kDown && !wasKDown) {
+            // Fixed 300-block radius; K toggles the nearby-player panel.
+            betterNearEnabled = !betterNearEnabled;
+        }
+        wasRightShiftDown = shiftDown;
+        wasKDown = kDown;
+    }
+
+    public static void renderHud(MinecraftClient client, DrawContext c) {
         if (client.player == null || client.world == null) return;
         int accent = THEMES[Math.floorMod(theme, THEMES.length)];
         int x = 10, y = 10;
+
         if (hudEnabled) {
             c.fill(x - 5, y - 5, x + 150, y + 42, 0x990B0A12);
             c.fill(x - 5, y - 5, x + 150, y - 3, accent);
@@ -82,30 +81,55 @@ public final class HellyVisualsClient implements ClientModInitializer {
         }
     }
 
-    private static void renderBetterNear(MinecraftClient client, net.minecraft.client.gui.DrawContext c, int accent) {
+    private static void renderBetterNear(MinecraftClient client, DrawContext c, int accent) {
         List<PlayerEntity> nearby = new ArrayList<>();
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player == client.player || player.isRemoved()) continue;
-            if (client.player.distanceTo(player) <= nearRange) nearby.add(player);
+            if (client.player.squaredDistanceTo(player) <= (double) nearRange * nearRange) nearby.add(player);
         }
         nearby.sort(Comparator.comparingDouble(client.player::distanceTo));
-        int x = client.getWindow().getScaledWidth() - 158;
+
+        int screenWidth = client.getWindow().getScaledWidth();
+        int x = Math.max(4, screenWidth - 184);
         int y = 12;
-        int shown = Math.min(5, nearby.size());
-        c.fill(x - 7, y - 7, x + 151, y + 22 + shown * 19, 0xB90B0E16);
-        c.fill(x - 7, y - 7, x + 151, y - 5, accent);
-        c.drawTextWithShadow(client.textRenderer, Text.literal("BETTER NEAR  " + nearby.size()), x, y, accent);
-        for (int i = 0; i < shown; i++) {
-            PlayerEntity p = nearby.get(i);
-            int yy = y + 17 + i * 19;
-            double distance = client.player.distanceTo(p);
-            String line = p.getGameProfile().getName() + "  " + Math.round(distance) + "m  " + Math.round(p.getHealth()) + " HP";
-            c.drawTextWithShadow(client.textRenderer, Text.literal(line), x, yy, 0xFFE9EDF7);
+        int shown = Math.min(12, nearby.size());
+        int panelWidth = Math.min(180, screenWidth - x - 4);
+        int panelHeight = 24 + Math.max(1, shown) * 13;
+        // Square, pixel-style panel; no rounded corners and no player highlighting.
+        c.fill(x, y, x + panelWidth, y + panelHeight, 0xC00B0E16);
+        c.fill(x, y, x + panelWidth, y + 2, accent);
+        c.drawTextWithShadow(client.textRenderer,
+                Text.literal("PLAYERS NEARBY [" + nearby.size() + "]"), x + 5, y + 6, accent);
+
+        if (nearby.isEmpty()) {
+            c.drawTextWithShadow(client.textRenderer, Text.literal("No players in 300 blocks"),
+                    x + 5, y + 19, 0xFF8993A8);
+            return;
         }
-        if (nearby.isEmpty()) c.drawTextWithShadow(client.textRenderer, Text.literal("No players nearby"), x, y + 18, 0xFF8993A8);
+
+        for (int i = 0; i < shown; i++) {
+            PlayerEntity player = nearby.get(i);
+            int yy = y + 20 + i * 13;
+            String name = player.getGameProfile().getName();
+            int maxNameWidth = Math.max(20, panelWidth - 54);
+            if (client.textRenderer.getWidth(name) > maxNameWidth) {
+                while (!name.isEmpty() && client.textRenderer.getWidth(name + "...") > maxNameWidth) {
+                    name = name.substring(0, name.length() - 1);
+                }
+                name += "...";
+            }
+            c.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 5, yy, 0xFFE9EDF7);
+            String distance = Math.round(client.player.distanceTo(player)) + " blocks";
+            int distanceX = x + panelWidth - 5 - client.textRenderer.getWidth(distance);
+            c.drawTextWithShadow(client.textRenderer, Text.literal(distance), distanceX, yy, 0xFFB7C0D0);
+        }
+        if (nearby.size() > shown) {
+            c.drawTextWithShadow(client.textRenderer, Text.literal("+" + (nearby.size() - shown) + " more"),
+                    x + 5, y + panelHeight - 11, 0xFF8993A8);
+        }
     }
 
-    private static void renderArmor(MinecraftClient client, net.minecraft.client.gui.DrawContext c, int accent) {
+    private static void renderArmor(MinecraftClient client, DrawContext c, int accent) {
         int x = 10;
         int y = client.getWindow().getScaledHeight() - 35;
         int slot = 0;
