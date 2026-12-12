@@ -54,6 +54,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static boolean landingFxEnabled = false;
     public static boolean waterFxEnabled = false;
     public static boolean movementDustEnabled = false;
+    public static boolean worldClockEnabled = false;
+    public static boolean speedometerEnabled = false;
+    public static boolean dayCounterEnabled = false;
     private static boolean wasOnGround = true;
     private static int fxTick;
     private static double lastX, lastY, lastZ;
@@ -110,6 +113,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
             landingFxEnabled = Boolean.parseBoolean(p.getProperty("landingFx", "false"));
             waterFxEnabled = Boolean.parseBoolean(p.getProperty("waterFx", "false"));
             movementDustEnabled = Boolean.parseBoolean(p.getProperty("movementDust", "false"));
+            worldClockEnabled = Boolean.parseBoolean(p.getProperty("worldClock", "false"));
+            speedometerEnabled = Boolean.parseBoolean(p.getProperty("speedometer", "false"));
+            dayCounterEnabled = Boolean.parseBoolean(p.getProperty("dayCounter", "false"));
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
@@ -147,6 +153,9 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("landingFx", Boolean.toString(landingFxEnabled));
         p.setProperty("waterFx", Boolean.toString(waterFxEnabled));
         p.setProperty("movementDust", Boolean.toString(movementDustEnabled));
+        p.setProperty("worldClock", Boolean.toString(worldClockEnabled));
+        p.setProperty("speedometer", Boolean.toString(speedometerEnabled));
+        p.setProperty("dayCounter", Boolean.toString(dayCounterEnabled));
         p.setProperty("theme", Integer.toString(theme));
         Path path = configPath();
         try {
@@ -382,11 +391,42 @@ public final class HellyVisualsClient implements ClientModInitializer {
         if (pingHudEnabled) renderPing(client, c, accent);
         if (biomeHudEnabled) renderBiome(client, c, accent);
         if (keystrokesEnabled) renderKeystrokes(client, c, accent);
+        if (worldClockEnabled) renderWorldClock(client, c, accent);
+        if (speedometerEnabled) renderSpeedometer(client, c, accent);
+        if (dayCounterEnabled) renderDayCounter(client, c, accent);
         if (saturationEnabled) {
             float saturation = client.player.getHungerManager().getSaturationLevel();
             c.drawTextWithShadow(client.textRenderer, Text.literal("SATURATION  " + String.format("%.1f", saturation)),
                     10, client.getWindow().getScaledHeight() - 48, 0xFFFFD18A);
         }
+    }
+
+
+    private static void renderWorldClock(MinecraftClient client, DrawContext c, int accent) {
+        long time = Math.floorMod(client.world.getTimeOfDay() + 6000L, 24000L);
+        int hours = (int) (time / 1000L);
+        int minutes = (int) ((time % 1000L) * 60L / 1000L);
+        String clock = String.format("%02d:%02d", hours, minutes);
+        int x = 10, y = 48;
+        c.fill(x - 4, y - 3, x + 72, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x - 2, y + 13, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("TIME  " + clock), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderSpeedometer(MinecraftClient client, DrawContext c, int accent) {
+        double speed = client.player.getVelocity().horizontalLength() * 20.0;
+        int x = 10, y = 66;
+        c.fill(x - 4, y - 3, x + 100, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x - 2, y + 13, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal(String.format("SPEED  %.2f m/s", speed)), x, y, 0xFFE9EDF7);
+    }
+
+    private static void renderDayCounter(MinecraftClient client, DrawContext c, int accent) {
+        long day = Math.max(1L, client.world.getTimeOfDay() / 24000L + 1L);
+        int x = 10, y = 84;
+        c.fill(x - 4, y - 3, x + 82, y + 13, 0xB00B0E16);
+        c.fill(x - 4, y - 3, x - 2, y + 13, accent);
+        c.drawTextWithShadow(client.textRenderer, Text.literal("DAY  " + day), x, y, 0xFFE9EDF7);
     }
 
     private static void renderBetterNear(MinecraftClient client, DrawContext c, int accent) {
