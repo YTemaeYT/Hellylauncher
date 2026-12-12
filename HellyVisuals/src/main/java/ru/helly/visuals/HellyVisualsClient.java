@@ -67,6 +67,12 @@ public final class HellyVisualsClient implements ClientModInitializer {
     public static int hudY = 10;
     public static int hudPreset = 0;
     public static float hudScale = 1.0f;
+    public static boolean customHandEnabled = false;
+    public static float handOffsetX = 0.0f;
+    public static float handOffsetY = 0.0f;
+    public static float handOffsetZ = 0.0f;
+    public static float handScale = 1.0f;
+    public static float handRotation = 0.0f;
     public static final int[] THEMES = {0xFFAA75FF, 0xFF55D6FF, 0xFFFFB45E, 0xFF75E0B0};
 
     private static boolean wasRightShiftDown;
@@ -125,6 +131,12 @@ public final class HellyVisualsClient implements ClientModInitializer {
             hudY = Integer.parseInt(p.getProperty("hudY", "10"));
             hudPreset = Math.floorMod(Integer.parseInt(p.getProperty("hudPreset", "0")), 3);
             hudScale = Math.max(0.65f, Math.min(1.6f, Float.parseFloat(p.getProperty("hudScale", "1.0"))));
+            customHandEnabled = Boolean.parseBoolean(p.getProperty("customHandEnabled", "false"));
+            handOffsetX = clamp(Float.parseFloat(p.getProperty("handOffsetX", "0")), -1.0f, 1.0f);
+            handOffsetY = clamp(Float.parseFloat(p.getProperty("handOffsetY", "0")), -1.0f, 1.0f);
+            handOffsetZ = clamp(Float.parseFloat(p.getProperty("handOffsetZ", "0")), -1.0f, 1.0f);
+            handScale = clamp(Float.parseFloat(p.getProperty("handScale", "1")), 0.5f, 1.5f);
+            handRotation = clamp(Float.parseFloat(p.getProperty("handRotation", "0")), -180.0f, 180.0f);
         } catch (IOException | NumberFormatException ignored) {
             // Invalid config falls back to defaults instead of crashing the client.
         }
@@ -169,6 +181,12 @@ public final class HellyVisualsClient implements ClientModInitializer {
         p.setProperty("hudY", Integer.toString(hudY));
         p.setProperty("hudPreset", Integer.toString(hudPreset));
         p.setProperty("hudScale", Float.toString(hudScale));
+        p.setProperty("customHandEnabled", Boolean.toString(customHandEnabled));
+        p.setProperty("handOffsetX", Float.toString(handOffsetX));
+        p.setProperty("handOffsetY", Float.toString(handOffsetY));
+        p.setProperty("handOffsetZ", Float.toString(handOffsetZ));
+        p.setProperty("handScale", Float.toString(handScale));
+        p.setProperty("handRotation", Float.toString(handRotation));
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -356,6 +374,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
         hasLastPosition = true;
     }
 
+
+    private static float clamp(float value, float min, float max) { return Math.max(min, Math.min(max, value)); }
 
     public static void applyHudPreset(int preset) {
         hudPreset = Math.floorMod(preset, 3);
