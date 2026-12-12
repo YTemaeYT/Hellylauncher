@@ -2,76 +2,134 @@ package ru.helly.visuals;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
+/** Fully custom, touch-friendly HellyVisuals interface. */
 public final class HellyVisualsScreen extends Screen {
-    private int panelX, panelY;
-    private static int page = 0;
+    private int x, y, w, h;
+    private int page = 0;
+    private static final String[] PAGES = {"VISUALS", "HUD", "STYLE", "INFO"};
+    private static final int BG = 0xF20B0D14;
+    private static final int PANEL = 0xFF131722;
+    private static final int MUTED = 0xFF8993A8;
+    private static final int WHITE = 0xFFF0F3FA;
 
-    public HellyVisualsScreen() { super(Text.literal("HellyVisuals Reality Engine")); }
+    public HellyVisualsScreen() { super(Text.literal("HellyVisuals")); }
 
     @Override protected void init() {
-        panelX = (width - 360) / 2;
-        panelY = (height - 238) / 2;
-        int left = panelX + 16;
-        int top = panelY + 58;
+        w = Math.min(520, Math.max(300, width - 18));
+        h = Math.min(310, Math.max(230, height - 18));
+        x = (width - w) / 2;
+        y = (height - h) / 2;
+    }
 
-        addDrawableChild(ButtonWidget.builder(Text.literal(page == 0 ? "● OVERLAY" : "OVERLAY"),
-                b -> { page = 0; clearAndInit(); }).dimensions(left, top, 102, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(page == 1 ? "● STYLE" : "STYLE"),
-                b -> { page = 1; clearAndInit(); }).dimensions(left + 108, top, 102, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(page == 2 ? "● ABOUT" : "ABOUT"),
-                b -> { page = 2; clearAndInit(); }).dimensions(left + 216, top, 102, 20).build());
+    private int accent() {
+        return HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme, HellyVisualsClient.THEMES.length)];
+    }
 
-        if (page == 0) {
-            addDrawableChild(ButtonWidget.builder(Text.literal(toggle("HUD", HellyVisualsClient.hudEnabled)),
-                    b -> { HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled; b.setMessage(Text.literal(toggle("HUD", HellyVisualsClient.hudEnabled))); })
-                    .dimensions(left, top + 34, 318, 22).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal(toggle("Coordinates", HellyVisualsClient.coordinatesEnabled)),
-                    b -> { HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled; b.setMessage(Text.literal(toggle("Coordinates", HellyVisualsClient.coordinatesEnabled))); })
-                    .dimensions(left, top + 62, 318, 22).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal(toggle("Compass", HellyVisualsClient.compassEnabled)),
-                    b -> { HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled; b.setMessage(Text.literal(toggle("Compass", HellyVisualsClient.compassEnabled))); })
-                    .dimensions(left, top + 90, 318, 22).build());
-        } else if (page == 1) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("THEME  /  " + themeName()),
-                    b -> { HellyVisualsClient.theme = (HellyVisualsClient.theme + 1) % HellyVisualsClient.THEMES.length; b.setMessage(Text.literal("THEME  /  " + themeName())); })
-                    .dimensions(left, top + 34, 318, 24).build());
+    @Override public void render(DrawContext c, int mx, int my, float delta) {
+        renderBackground(c, mx, my, delta);
+        int a = accent();
+        c.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF303849);
+        c.fill(x, y, x + w, y + h, BG);
+        c.fill(x, y, x + w, y + 3, a);
+        c.fill(x, y + 3, x + 112, y + h, 0xFF10141E);
+        c.fill(x + 112, y + 3, x + w, y + 45, 0xFF171D2A);
+        c.drawTextWithShadow(textRenderer, "HELLY", x + 13, y + 14, a);
+        c.drawTextWithShadow(textRenderer, "VISUALS  /  CLIENT INTERFACE", x + 51, y + 14, WHITE);
+        c.drawTextWithShadow(textRenderer, "1.21.4  •  FABRIC", x + 13, y + 31, MUTED);
+
+        for (int i = 0; i < PAGES.length; i++) {
+            int by = y + 58 + i * 31;
+            boolean selected = page == i;
+            c.fill(x + 8, by - 5, x + 104, by + 19, selected ? 0xFF252D40 : 0x00101010);
+            if (selected) c.fill(x + 8, by - 5, x + 11, by + 19, a);
+            c.drawTextWithShadow(textRenderer, PAGES[i], x + 19, by + 3, selected ? WHITE : MUTED);
         }
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("DONE"), b -> close())
-                .dimensions(left, panelY + 202, 318, 20).build());
-    }
+        int cx = x + 128;
+        c.drawTextWithShadow(textRenderer, PAGES[page], cx, y + 60, a);
+        c.drawTextWithShadow(textRenderer, "PERSONAL CLIENT CONFIGURATION", cx, y + 73, MUTED);
 
-    private static String toggle(String name, boolean enabled) {
-        return name + "   /   " + (enabled ? "ON" : "OFF");
-    }
-
-    private static String themeName() {
-        return new String[]{"VIOLET", "ICE", "AMBER", "MINT"}[Math.floorMod(HellyVisualsClient.theme, 4)];
-    }
-
-    @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        int accent = HellyVisualsClient.THEMES[Math.floorMod(HellyVisualsClient.theme, 4)];
-        context.fill(panelX, panelY, panelX + 360, panelY + 238, 0xF20C0B13);
-        context.fill(panelX, panelY, panelX + 360, panelY + 3, accent);
-        context.fill(panelX + 1, panelY + 1, panelX + 359, panelY + 42, 0xFF171522);
-        context.drawTextWithShadow(textRenderer, "H E L L Y  /  V I S U A L S", panelX + 16, panelY + 13, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "REALITY ENGINE     •     CLIENT VISUALS", panelX + 16, panelY + 29, 0xFFAAA4B8);
-        if (page == 0) {
-            context.drawTextWithShadow(textRenderer, "OVERLAY MODULES", panelX + 16, panelY + 91, accent);
-            context.drawTextWithShadow(textRenderer, "A clean live information panel for your world.", panelX + 16, panelY + 178, 0xFFAAA4B8);
-        } else if (page == 1) {
-            context.drawTextWithShadow(textRenderer, "PERSONALIZATION", panelX + 16, panelY + 91, accent);
-            context.drawTextWithShadow(textRenderer, "Choose the accent that defines your client.", panelX + 16, panelY + 150, 0xFFAAA4B8);
+        if (page == 0 || page == 1) {
+            int rowY = y + 100;
+            if (page == 0) {
+                row(c, cx, rowY, "HUD PANEL", "FPS and live player information", HellyVisualsClient.hudEnabled, mx, my);
+                row(c, cx, rowY + 43, "COORDINATES", "Position displayed on screen", HellyVisualsClient.coordinatesEnabled, mx, my);
+                row(c, cx, rowY + 86, "DIRECTION", "Compass heading indicator", HellyVisualsClient.compassEnabled, mx, my);
+            } else {
+                row(c, cx, rowY, "FPS DISPLAY", "Part of the HUD panel", HellyVisualsClient.hudEnabled, mx, my);
+                row(c, cx, rowY + 43, "POSITION", "Show or hide XYZ coordinates", HellyVisualsClient.coordinatesEnabled, mx, my);
+                row(c, cx, rowY + 86, "COMPASS", "Show or hide facing direction", HellyVisualsClient.compassEnabled, mx, my);
+            }
+        } else if (page == 2) {
+            c.drawTextWithShadow(textRenderer, "ACCENT COLOR", cx, y + 106, WHITE);
+            String[] names = {"VIOLET", "ICE", "AMBER", "MINT"};
+            for (int i = 0; i < names.length; i++) {
+                int bx = cx + (i % 2) * 142;
+                int by = y + 130 + (i / 2) * 42;
+                boolean active = HellyVisualsClient.theme == i;
+                c.fill(bx, by, bx + 128, by + 30, active ? 0xFF293247 : PANEL);
+                c.fill(bx, by, bx + 4, by + 30, HellyVisualsClient.THEMES[i]);
+                c.drawTextWithShadow(textRenderer, names[i] + (active ? "  ✓" : ""), bx + 12, by + 11, WHITE);
+            }
         } else {
-            context.drawTextWithShadow(textRenderer, "BUILT FOR YOUR WORLD", panelX + 16, panelY + 91, accent);
-            context.drawTextWithShadow(textRenderer, "HellyVisuals  •  Fabric 1.21.4  •  Java 21", panelX + 16, panelY + 118, 0xFFE7E3EF);
-            context.drawTextWithShadow(textRenderer, "Right Shift  /  Open interface", panelX + 16, panelY + 138, 0xFFAAA4B8);
+            c.drawTextWithShadow(textRenderer, "HELYVISUALS", cx, y + 108, WHITE);
+            c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
+            c.drawTextWithShadow(textRenderer, "Fabric 1.21.4  •  Java 21", cx, y + 145, MUTED);
+            c.drawTextWithShadow(textRenderer, "Right Shift  /  Open and close", cx, y + 174, a);
         }
-        super.render(context, mouseX, mouseY, delta);
+
+        c.fill(x + 112, y + h - 29, x + w, y + h, 0xFF111722);
+        c.drawTextWithShadow(textRenderer, "HELLYVISUALS", x + 126, y + h - 18, MUTED);
+        c.drawTextWithShadow(textRenderer, "ESC  /  CLOSE", x + w - 86, y + h - 18, a);
+    }
+
+    private void row(DrawContext c, int rx, int ry, String title, String subtitle, boolean enabled, int mx, int my) {
+        int rw = x + w - 18 - rx;
+        boolean hover = mx >= rx && mx <= rx + rw && my >= ry && my <= ry + 35;
+        c.fill(rx, ry, rx + rw, ry + 35, hover ? 0xFF202838 : PANEL);
+        c.drawTextWithShadow(textRenderer, title, rx + 10, ry + 7, WHITE);
+        c.drawTextWithShadow(textRenderer, subtitle, rx + 10, ry + 20, MUTED);
+        int sx = rx + rw - 42;
+        c.fill(sx, ry + 9, sx + 31, ry + 25, enabled ? 0xFF285C50 : 0xFF343B49);
+        c.fill(enabled ? sx + 17 : sx + 2, ry + 11, enabled ? sx + 29 : sx + 14, ry + 23, enabled ? 0xFF7DE0B5 : 0xFFADB5C3);
+    }
+
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button != 0) return super.mouseClicked(mx, my, button);
+        for (int i = 0; i < PAGES.length; i++) {
+            int by = y + 53 + i * 31;
+            if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
+        }
+        int cx = x + 128;
+        if (page == 0 || page == 1) {
+            int ry = y + 100;
+            if (insideRow(mx, my, cx, ry)) HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
+            else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.coordinatesEnabled = !HellyVisualsClient.coordinatesEnabled;
+            else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.compassEnabled = !HellyVisualsClient.compassEnabled;
+            else return super.mouseClicked(mx, my, button);
+            return true;
+        }
+        if (page == 2) {
+            for (int i = 0; i < 4; i++) {
+                int bx = cx + (i % 2) * 142, by = y + 130 + (i / 2) * 42;
+                if (mx >= bx && mx <= bx + 128 && my >= by && my <= by + 30) {
+                    HellyVisualsClient.theme = i; return true;
+                }
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    private boolean insideRow(double mx, double my, int rx, int ry) {
+        return mx >= rx && mx <= x + w - 18 && my >= ry && my <= ry + 35;
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override public boolean shouldPause() { return false; }
