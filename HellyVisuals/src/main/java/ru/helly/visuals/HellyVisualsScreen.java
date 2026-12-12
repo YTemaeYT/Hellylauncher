@@ -58,6 +58,7 @@ public final class HellyVisualsScreen extends Screen {
                 row(c, cx, rowY, "BETTER NEAR", "Player names and distance within 300 blocks", HellyVisualsClient.betterNearEnabled, mx, my);
                 row(c, cx, rowY + 43, "ARMOR HUD", "Armor durability on screen", HellyVisualsClient.armorHudEnabled, mx, my);
                 row(c, cx, rowY + 86, "SATURATION", "Show food saturation value", HellyVisualsClient.saturationEnabled, mx, my);
+                row(c, cx, rowY + 129, "FREELOOK", "Move camera without turning your player  [G]", HellyVisualsClient.freelookEnabled, mx, my);
             } else {
                 row(c, cx, rowY, "HUD PANEL", "FPS and player information", HellyVisualsClient.hudEnabled, mx, my);
                 row(c, cx, rowY + 43, "COORDINATES", "Show or hide XYZ coordinates", HellyVisualsClient.coordinatesEnabled, mx, my);
@@ -116,6 +117,7 @@ public final class HellyVisualsScreen extends Screen {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.betterNearEnabled = !HellyVisualsClient.betterNearEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.armorHudEnabled = !HellyVisualsClient.armorHudEnabled;
                 else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.saturationEnabled = !HellyVisualsClient.saturationEnabled;
+                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.toggleFreelook(net.minecraft.client.MinecraftClient.getInstance());
                 else return super.mouseClicked(mx, my, button);
             } else if (page == 1) {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.hudEnabled = !HellyVisualsClient.hudEnabled;
