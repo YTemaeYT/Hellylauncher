@@ -85,7 +85,9 @@ public final class HellyVisualsScreen extends Screen {
             int rowY = y + 100;
             row(c, cx, rowY, "TRAIL FX", "Soul flame and end-rod trail while moving", HellyVisualsClient.trailFxEnabled, mx, my);
             row(c, cx, rowY + 43, "ORBIT CRYSTALS", "Four animated particle orbits around you", HellyVisualsClient.orbitCrystalsEnabled, mx, my);
-            c.drawTextWithShadow(textRenderer, "CLIENT-SIDE PARTICLES  /  NO RESOURCE PACK", cx, y + 205, MUTED);
+            row(c, cx, rowY + 86, "WINGS FX", "Particle wings following your movement", HellyVisualsClient.wingsFxEnabled, mx, my);
+            row(c, cx, rowY + 129, "HALO FX", "Animated ring above your character", HellyVisualsClient.haloFxEnabled, mx, my);
+            row(c, cx, rowY + 172, "PET COMPANION", "Floating particle companion at your side", HellyVisualsClient.petCompanionEnabled, mx, my);
         } else {
             c.drawTextWithShadow(textRenderer, "HELLYVISUALS", cx, y + 108, WHITE);
             c.drawTextWithShadow(textRenderer, "Custom client-side interface", cx, y + 128, MUTED);
@@ -137,6 +139,9 @@ public final class HellyVisualsScreen extends Screen {
             } else {
                 if (insideRow(mx, my, cx, ry)) HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
                 else if (insideRow(mx, my, cx, ry + 43)) HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+                else if (insideRow(mx, my, cx, ry + 86)) HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 129)) HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+                else if (insideRow(mx, my, cx, ry + 172)) HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
                 else return super.mouseClicked(mx, my, button);
             }
             return true;
