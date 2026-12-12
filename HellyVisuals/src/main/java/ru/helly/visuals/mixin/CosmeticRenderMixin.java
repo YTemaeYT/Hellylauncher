@@ -54,8 +54,8 @@ public abstract class CosmeticRenderMixin {
             renderOrbitShards(matrices, vertices, playerState.age, ar, ag, ab, light);
         }
         if (HellyVisualsClient.wingsFxEnabled) {
-            renderWing(matrices, vertices, -1, ar, ag, ab, light);
-            renderWing(matrices, vertices, 1, ar, ag, ab, light);
+            renderWing(matrices, vertices, -1, playerState.age, ar, ag, ab, light);
+            renderWing(matrices, vertices, 1, playerState.age, ar, ag, ab, light);
         }
         if (HellyVisualsClient.haloFxEnabled) {
             renderHalo(matrices, vertices, playerState.age, ar, ag, ab, light);
@@ -86,11 +86,13 @@ public abstract class CosmeticRenderMixin {
         }
     }
 
-    private static void renderWing(MatrixStack matrices, VertexConsumer vertices, int side,
+    private static void renderWing(MatrixStack matrices, VertexConsumer vertices, int side, float age,
                                    float r, float g, float b, int light) {
         matrices.push();
         matrices.translate(side * 0.12, 0.12, 0.015);
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * 13.0f));
+        float flap = (float) Math.sin(age * 0.17f) * 9.0f;
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * flap));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (13.0f + flap * 0.35f)));
         cube(matrices, vertices, -0.055, -0.04, -0.035, 0.055, 0.30, 0.045, r, g, b, 0.96f, light);
         for (int i = 0; i < 5; i++) {
             matrices.push();
