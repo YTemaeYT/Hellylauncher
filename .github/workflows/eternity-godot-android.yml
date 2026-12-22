@@ -49,6 +49,7 @@ jobs:
           export/android/android_sdk_path = "/opt/android-sdk"
           EOF
       - name: Export Android APK
+        shell: bash
         working-directory: ETERNITY-Godot
         env:
           ANDROID_HOME: /opt/android-sdk
