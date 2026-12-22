@@ -1,0 +1,32 @@
+name: Build ETERNITY Android APK (Godot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ETERNITY-Godot/**"
+      - ".github/workflows/eternity-godot-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Export Android APK
+        working-directory: ETERNITY-Godot
+        run: |
+          mkdir -p ../build
+          godot --headless --verbose --path . --export-debug "Android" ../build/ETERNITY-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ETERNITY-Android-APK
+          path: build/ETERNITY-debug.apk
+          if-no-files-found: error
+          retention-days: 14
