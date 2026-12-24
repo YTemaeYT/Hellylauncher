@@ -4,11 +4,17 @@
   "version": "${version}",
   "name": "HellyMods",
   "description": "In-game manager for reloadable HellyMods JSON add-ons.",
-  "authors": ["Helly"],
+  "authors": [
+    "Helly"
+  ],
   "environment": "client",
-  "entrypoints": { "client": ["dev.helly.hellymods.HellyModsClient"] },
+  "entrypoints": {
+    "client": [
+      "dev.helly.hellymods.HellyModsClient"
+    ]
+  },
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": "*",
     "minecraft": "1.21.4",
     "java": ">=21",
     "fabric-api": "*"
