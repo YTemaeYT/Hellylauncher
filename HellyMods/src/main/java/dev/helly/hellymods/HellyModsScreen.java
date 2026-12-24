@@ -1,5 +1,6 @@
 package dev.helly.hellymods;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -23,9 +24,7 @@ public final class HellyModsScreen extends Screen {
             AddonManager.reload(); rebuildButtons();
         }).dimensions(left, top, 140, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Открыть папку"), b -> {
-            try {
-                java.awt.Desktop.getDesktop().open(AddonManager.getDirectory().toFile());
-            } catch (Exception e) { /* folder can still be opened manually */ }
+            MinecraftClient.getInstance().keyboard.setClipboard(AddonManager.getDirectory().toAbsolutePath().toString());
         }).dimensions(left + 150, top, 140, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
                 .dimensions(width / 2 - 45, height / 2 + 105, 90, 20).build());
@@ -60,19 +59,19 @@ public final class HellyModsScreen extends Screen {
         int top = height / 2 - 100;
         context.fill(left, top, left + 310, top + 225, PANEL);
         context.fill(left, top, left + 310, top + 3, PURPLE);
-        context.drawCenteredTextWithShadow(textRenderer, "HELLYMODS", width / 2, top + 10, 0xFFFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, "Менеджер дополнений · Fabric 1.21.4", width / 2, top + 23, 0xFFBBA6D8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HELLYMODS"), width / 2, top + 10, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Менеджер дополнений · Fabric 1.21.4"), width / 2, top + 23, 0xFFBBA6D8);
         int y = top + 57;
         for (AddonManager.Addon addon : AddonManager.getAddons()) {
             int itemY = y;
             y += 36;
             if (itemY - scroll > top + 48 && itemY - scroll < top + 190) {
-                context.drawTextWithShadow(textRenderer, addon.name(), left + 12, itemY - scroll, 0xFFFFFFFF);
+                context.drawTextWithShadow(textRenderer, Text.literal(addon.name()), left + 12, itemY - scroll, 0xFFFFFFFF);
                 String detail = addon.description() + " · MC " + addon.gameVersion();
-                context.drawTextWithShadow(textRenderer, detail, left + 12, itemY - scroll + 12, 0xFFB9B0C7);
+                context.drawTextWithShadow(textRenderer, Text.literal(detail), left + 12, itemY - scroll + 12, 0xFFB9B0C7);
             }
         }
-        context.drawCenteredTextWithShadow(textRenderer, AddonManager.getStatus(), width / 2, top + 204, 0xFFD8B8FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(AddonManager.getStatus()), width / 2, top + 204, 0xFFD8B8FF);
         super.render(context, mouseX, mouseY, delta);
     }
 
