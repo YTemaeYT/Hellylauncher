@@ -14,11 +14,11 @@ public final class CosmeticsScreen extends Screen {
     private int activeCategory = 0;
     private int panelX, panelY, panelW, panelH;
     private static final String[] NAMES = {
-            "Фиолетовые крылья", "Ангельские крылья", "Демонические крылья", "Кибер-крылья",
-            "Корона Императора", "Корона Тьмы", "Неоновая корона", "Halo",
-            "Вихрь частиц", "Сердца", "Звёзды", "Пламя", "Питомец"
+            "Крылья", "Гало", "Кристаллы", "Питомец",
+            "Магическая аура", "Аврора", "Световой след", "Пыль движения",
+            "Звездопад", "Звёздное небо", "Портал", "Искры тотема", "Чары вокруг"
     };
-    private static final String[] GROUPS = {"Все", "Крылья", "Ауры", "Эффекты", "Шапки", "Питомцы"};
+    private static final String[] GROUPS = {"Все", "3D", "Ауры", "Следы", "Небо", "Эффекты"};
     private static final int PURPLE = 0xFFB44CFF;
     private static final int TEXT = 0xFFF4EFFF;
     private static final int MUTED = 0xFFB7A7C9;
@@ -39,25 +39,37 @@ public final class CosmeticsScreen extends Screen {
 
     private boolean[] active() {
         return new boolean[] {
-                HellyVisualsClient.wingsFxEnabled, HellyVisualsClient.wingsFxEnabled,
-                HellyVisualsClient.wingsFxEnabled, HellyVisualsClient.wingsFxEnabled,
-                HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
-                HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
-                HellyVisualsClient.orbitCrystalsEnabled, HellyVisualsClient.magicAtmosphereEnabled,
-                HellyVisualsClient.skyStarsEnabled, HellyVisualsClient.trailFxEnabled,
-                HellyVisualsClient.petCompanionEnabled
+                HellyVisualsClient.wingsFxEnabled,
+                HellyVisualsClient.haloFxEnabled,
+                HellyVisualsClient.orbitCrystalsEnabled,
+                HellyVisualsClient.petCompanionEnabled,
+                HellyVisualsClient.magicAtmosphereEnabled,
+                HellyVisualsClient.auroraEnabled,
+                HellyVisualsClient.trailFxEnabled,
+                HellyVisualsClient.movementDustEnabled,
+                HellyVisualsClient.starfallEnabled,
+                HellyVisualsClient.skyStarsEnabled,
+                HellyVisualsClient.portalFxEnabled,
+                HellyVisualsClient.totemFxEnabled,
+                HellyVisualsClient.enchantFxEnabled
         };
     }
 
     private void toggle(int index) {
         switch (index) {
-            case 0,1,2,3 -> HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
-            case 4,5,6,7 -> HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
-            case 8 -> HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
-            case 9 -> HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
-            case 10 -> HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
-            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
-            case 12 -> HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+            case 0 -> HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+            case 1 -> HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+            case 2 -> HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+            case 3 -> HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+            case 4 -> HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
+            case 5 -> HellyVisualsClient.auroraEnabled = !HellyVisualsClient.auroraEnabled;
+            case 6 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+            case 7 -> HellyVisualsClient.movementDustEnabled = !HellyVisualsClient.movementDustEnabled;
+            case 8 -> HellyVisualsClient.starfallEnabled = !HellyVisualsClient.starfallEnabled;
+            case 9 -> HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
+            case 10 -> HellyVisualsClient.portalFxEnabled = !HellyVisualsClient.portalFxEnabled;
+            case 11 -> HellyVisualsClient.totemFxEnabled = !HellyVisualsClient.totemFxEnabled;
+            case 12 -> HellyVisualsClient.enchantFxEnabled = !HellyVisualsClient.enchantFxEnabled;
         }
         selected = index;
         HellyVisualsClient.saveConfig();
@@ -66,10 +78,10 @@ public final class CosmeticsScreen extends Screen {
     private int[] categoryItems() {
         return switch (activeCategory) {
             case 1 -> new int[]{0,1,2,3};
-            case 2 -> new int[]{7,9};
-            case 3 -> new int[]{8,9,10,11};
-            case 4 -> new int[]{4,5,6};
-            case 5 -> new int[]{12};
+            case 2 -> new int[]{4,5};
+            case 3 -> new int[]{6,7};
+            case 4 -> new int[]{8,9};
+            case 5 -> new int[]{10,11,12};
             default -> new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12};
         };
     }
@@ -108,7 +120,7 @@ public final class CosmeticsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "Украшай свой Minecraft стиль", mainX + 10, y + 29, MUTED);
 
         int tabY = y + 51;
-        String[] compactGroups = {"Все", "Крыл.", "Ауры", "Эфф.", "Шап.", "Питом."};
+        String[] compactGroups = {"Все", "3D", "Ауры", "Следы", "Небо", "Эфф."};
         int tabW = Math.max(30, (mainW - 8) / GROUPS.length);
         for (int i = 0; i < GROUPS.length; i++) {
             int bx = mainX + i * tabW;
@@ -117,14 +129,15 @@ public final class CosmeticsScreen extends Screen {
             c.drawTextWithShadow(textRenderer, tabLabel, bx + 4, tabY + 7, TEXT);
         }
 
-        int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
+        int cols = mainW > 470 ? 4 : mainW > 220 ? 3 : 2;
         int gap = 6;
         int gridTop = tabY + 31;
         int gridBottom = y + h - 62;
-        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
-        int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
-        boolean[] on = active();
         int[] visibleItems = categoryItems();
+        int rows = Math.max(1, (visibleItems.length + cols - 1) / cols);
+        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
+        int cardH = Math.max(34, Math.min(82, (gridBottom - gridTop - (rows - 1) * gap) / rows));
+        boolean[] on = active();
         for (int slot = 0; slot < visibleItems.length; slot++) {
             int i = visibleItems[slot];
             int col = slot % cols, row = slot / cols;
@@ -216,11 +229,12 @@ public final class CosmeticsScreen extends Screen {
             selected = -1;
             return true;
         }
-        int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
+        int cols = mainW > 470 ? 4 : mainW > 220 ? 3 : 2;
         int gap = 6, gridTop = tabY + 31, gridBottom = panelY + panelH - 62;
-        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
-        int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
         int[] visibleItems = categoryItems();
+        int rows = Math.max(1, (visibleItems.length + cols - 1) / cols);
+        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
+        int cardH = Math.max(34, Math.min(82, (gridBottom - gridTop - (rows - 1) * gap) / rows));
         for (int slot = 0; slot < visibleItems.length; slot++) {
             int i = visibleItems[slot];
             int bx = mainX + (slot % cols) * (cardW + gap);
