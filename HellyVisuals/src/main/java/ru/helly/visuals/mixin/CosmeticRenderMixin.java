@@ -97,24 +97,54 @@ public abstract class CosmeticRenderMixin {
         matrices.push();
         try {
             matrices.translate(side * 0.13, 0.10, 0.035);
-            float flap = (float) Math.sin(age * 0.11f) * 9.0f;
+            float flap = (float) Math.sin(age * 0.11f) * 11.0f;
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * flap));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (10.0f + flap * 0.25f)));
-            cube(matrices, vertices, -0.045, -0.08, -0.035, 0.045, 0.30, 0.035, r * 0.48f, g * 0.48f, b * 0.62f, 1.0f, light);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (9.0f + flap * 0.24f)));
+            // Main curved silhouette, built from shaded polygon plates rather than block feathers.
+            meshFeather(matrices, vertices, -0.035f, -0.08f, 0.30f, 0.085f, r*0.52f, g*0.52f, b*0.66f, light);
             for (int i = 0; i < 9; i++) {
                 matrices.push();
                 try {
                     float t = i / 8.0f;
                     float spread = (i - 4) * 0.073f;
-                    float length = 0.29f + (float)Math.sin(t * Math.PI) * 0.16f;
-                    matrices.translate(spread, 0.12f + t * 0.045f, -0.025f - t * 0.006f);
-                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (20.0f + i * 5.2f)));
-                    float shade = 0.72f + t * 0.25f;
-                    cube(matrices, vertices, -0.026, -0.025, -0.012, 0.026, length, 0.012, Math.min(1.0f, r * shade + 0.08f), Math.min(1.0f, g * shade + 0.08f), Math.min(1.0f, b * shade + 0.12f), 1.0f, light);
-                    cube(matrices, vertices, -0.012, 0.015, 0.013, 0.012, length * 0.78, 0.019, Math.min(1.0f, r + 0.22f), Math.min(1.0f, g + 0.22f), Math.min(1.0f, b + 0.22f), 1.0f, light);
+                    float length = 0.28f + (float)Math.sin(t * Math.PI) * 0.20f;
+                    matrices.translate(spread, 0.10f + t * 0.055f, -0.025f - t * 0.006f);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-side * (17.0f + i * 5.4f)));
+                    float shade = 0.70f + t * 0.28f;
+                    meshFeather(matrices, vertices, 0.0f, 0.0f, length, 0.052f,
+                            Math.min(1.0f, r*shade + 0.08f), Math.min(1.0f, g*shade + 0.08f),
+                            Math.min(1.0f, b*shade + 0.12f), light);
+                    // Bright central vane gives each feather a colored, polished ridge.
+                    meshRibbon(matrices, vertices, -0.004f, 0.035f, 0.0f, length*0.78f,
+                            Math.min(1.0f,r+0.24f), Math.min(1.0f,g+0.24f), Math.min(1.0f,b+0.24f), light);
                 } finally { matrices.pop(); }
             }
         } finally { matrices.pop(); }
+    }
+
+    private static void meshFeather(MatrixStack matrices, VertexConsumer out, float x, float y, float length, float halfWidth,
+                                    float r, float g, float b, int light) {
+        var e = matrices.peek();
+        float z = 0.0f;
+        // Two tapered halves on the front and back create a pointed, leaf-like 3D feather.
+        quad(out,e,x-halfWidth,y,z,x,y+length,z,x,y+length,z+0.012f,r*0.78f,g*0.78f,b*0.82f);
+        quad(out,e,x,y+length,z,x+halfWidth,y,z,x,y+length,z+0.012f,r,g,b);
+        quad(out,e,x-halfWidth,y,z-0.012f,x,y+length,z-0.012f,x+halfWidth,y,z-0.012f,r*0.66f,g*0.66f,b*0.72f);
+    }
+
+    private static void meshRibbon(MatrixStack matrices, VertexConsumer out, float x, float y, float z, float length,
+                                   float r, float g, float b, int light) {
+        var e = matrices.peek();
+        quad(out,e,x-0.006f,y,z+0.014f,x,y+length,z+0.018f,x+0.006f,y,z+0.014f,r,g,b);
+    }
+
+    private static void quad(VertexConsumer out, net.minecraft.client.util.math.MatrixStack.Entry e,
+                             float x1,float y1,float z1,float x2,float y2,float z2,float x3,float y3,float z3,
+                             float r,float g,float b) {
+        out.vertex(e,x1,y1,z1).color(r,g,b,1.0f);
+        out.vertex(e,x2,y2,z2).color(r,g,b,1.0f);
+        out.vertex(e,x3,y3,z3).color(r,g,b,1.0f);
+        out.vertex(e,x1,y1,z1).color(r,g,b,1.0f);
     }
 
     private static void renderHalo(MatrixStack matrices, VertexConsumer vertices, float age,
