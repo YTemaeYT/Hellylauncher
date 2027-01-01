@@ -166,23 +166,67 @@ public abstract class CosmeticRenderMixin {
     private static void renderPet(MatrixStack matrices, VertexConsumer vertices, float age,
                                   float r, float g, float b, float sr, float sg, float sb, int light) {
         matrices.push();
-        double bob = Math.sin(age * 0.10f) * 0.055;
-        double orbit = Math.sin(age * 0.035f) * 0.08;
-        matrices.translate(0.62 + orbit, 0.42 + bob, 0.04);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.4f));
-        cube(matrices, vertices, -0.105, -0.10, -0.08, 0.105, 0.10, 0.08,
-                r, g, b, 1.0f, light);
-        cube(matrices, vertices, -0.075, 0.075, -0.075, 0.075, 0.21, 0.075,
-                sr, sg, sb, 1.0f, light);
-        cube(matrices, vertices, -0.052, 0.13, 0.075, -0.022, 0.16, 0.092,
-                0.10f, 0.12f, 0.18f, 1.0f, light);
-        cube(matrices, vertices, 0.022, 0.13, 0.075, 0.052, 0.16, 0.092,
-                0.10f, 0.12f, 0.18f, 1.0f, light);
-        cube(matrices, vertices, -0.16, -0.025, -0.025, -0.105, 0.025, 0.025,
-                sr, sg, sb, 0.9f, light);
-        cube(matrices, vertices, 0.105, -0.025, -0.025, 0.16, 0.025, 0.025,
-                sr, sg, sb, 0.9f, light);
-        matrices.pop();
+        try {
+            double bob = Math.sin(age * 0.10f) * 0.045;
+            double orbit = Math.sin(age * 0.035f) * 0.08;
+            matrices.translate(0.62 + orbit, 0.42 + bob, 0.04);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.4f));
+
+            // A small dragon familiar: layered body, chest plate, articulated head and limbs.
+            cube(matrices, vertices, -0.115, -0.105, -0.105, 0.115, 0.075, 0.105,
+                    r * 0.82f, g * 0.82f, b * 0.90f, 1.0f, light);
+            cube(matrices, vertices, -0.078, -0.075, 0.092, 0.078, 0.045, 0.119,
+                    sr, sg, sb, 1.0f, light);
+            cube(matrices, vertices, -0.083, 0.035, 0.025, 0.083, 0.205, 0.145,
+                    r, g, b, 1.0f, light);
+            // Brow, muzzle and cheek plates make the face readable at game distance.
+            cube(matrices, vertices, -0.092, 0.115, 0.125, 0.092, 0.205, 0.19,
+                    sr * 0.92f, sg * 0.94f, sb, 1.0f, light);
+            cube(matrices, vertices, -0.055, 0.085, 0.181, 0.055, 0.13, 0.226,
+                    0.78f, 0.88f, 1.0f, 1.0f, light);
+            cube(matrices, vertices, -0.072, 0.145, 0.188, -0.035, 0.178, 0.201,
+                    0.035f, 0.045f, 0.075f, 1.0f, light);
+            cube(matrices, vertices, 0.035, 0.145, 0.188, 0.072, 0.178, 0.201,
+                    0.035f, 0.045f, 0.075f, 1.0f, light);
+            cube(matrices, vertices, -0.078, 0.19, 0.12, -0.045, 0.275, 0.15,
+                    0.92f, 0.78f, 0.48f, 1.0f, light);
+            cube(matrices, vertices, 0.045, 0.19, 0.12, 0.078, 0.275, 0.15,
+                    0.92f, 0.78f, 0.48f, 1.0f, light);
+
+            // Four short legs with bright claws.
+            for (int side : new int[]{-1, 1}) {
+                for (int front : new int[]{-1, 1}) {
+                    double x = side * 0.073;
+                    double z = front * 0.064;
+                    cube(matrices, vertices, x - 0.026, -0.16, z - 0.026, x + 0.026, -0.055, z + 0.026,
+                            r * 0.72f, g * 0.76f, b * 0.86f, 1.0f, light);
+                    cube(matrices, vertices, x - 0.024, -0.17, z + 0.012, x + 0.024, -0.145, z + 0.045,
+                            0.82f, 0.91f, 1.0f, 1.0f, light);
+                }
+            }
+
+            // Twin swept-back fins and a segmented, curled tail.
+            cube(matrices, vertices, -0.205, 0.005, -0.055, -0.105, 0.12, 0.005,
+                    r * 0.68f, g * 0.72f, b * 0.90f, 1.0f, light);
+            cube(matrices, vertices, 0.105, 0.005, -0.055, 0.205, 0.12, 0.005,
+                    r * 0.68f, g * 0.72f, b * 0.90f, 1.0f, light);
+            cube(matrices, vertices, -0.035, -0.065, -0.19, 0.035, 0.005, -0.09,
+                    r * 0.78f, g * 0.82f, b, 1.0f, light);
+            cube(matrices, vertices, -0.025, -0.015, -0.255, 0.025, 0.035, -0.17,
+                    sr, sg, sb, 1.0f, light);
+            cube(matrices, vertices, -0.055, 0.015, -0.285, 0.055, 0.045, -0.245,
+                    0.92f, 0.78f, 0.48f, 1.0f, light);
+
+            // Small glowing crest and dorsal scales.
+            for (int i = 0; i < 3; i++) {
+                double z = -0.045 + i * 0.065;
+                cube(matrices, vertices, -0.018, 0.075, z, 0.018, 0.13, z + 0.035,
+                        Math.min(1.0f, r + 0.22f), Math.min(1.0f, g + 0.22f),
+                        Math.min(1.0f, b + 0.22f), 1.0f, light);
+            }
+        } finally {
+            matrices.pop();
+        }
     }
 
     private static void cube(MatrixStack matrices, VertexConsumer vertices,
