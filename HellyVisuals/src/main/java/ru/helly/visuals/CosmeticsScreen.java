@@ -97,19 +97,26 @@ public final class CosmeticsScreen extends Screen {
         boolean compactLayout = w < 640;
         int side = compactLayout ? 64 : Math.max(76, Math.min(150, w / 7));
         c.fill(x, y + 3, x + side, y + h, 0xFF12091F);
-        c.drawTextWithShadow(textRenderer, "♛ HELLY", x + 10, y + 13, PURPLE);
-        c.drawTextWithShadow(textRenderer, "VISUALS", x + 10, y + 26, TEXT);
-        c.drawTextWithShadow(textRenderer, "1.21.4 FABRIC", x + 10, y + 41, MUTED);
-        String[] nav = {"⌂ Главная","▦ Модули","✦ Косметика","⚙ Настройки","▣ Профили","▤ HUD"};
+        c.drawTextWithShadow(textRenderer, compactLayout ? "H" : "♛ HELLY", x + 10, y + 13, PURPLE);
+        if (!compactLayout) {
+            c.drawTextWithShadow(textRenderer, "VISUALS", x + 10, y + 26, TEXT);
+            c.drawTextWithShadow(textRenderer, "1.21.4 FABRIC", x + 10, y + 41, MUTED);
+        }
+        String[] nav = compactLayout
+                ? new String[]{"⌂","▦","✦","⚙","▣","▤"}
+                : new String[]{"⌂ Главная","▦ Модули","✦ Косметика","⚙ Настройки","▣ Профили","▤ HUD"};
         for (int i = 0; i < nav.length; i++) {
-            int yy = y + 62 + i * 27;
+            int yy = y + (compactLayout ? 52 : 62) + i * (compactLayout ? 30 : 27);
             boolean chosen = i == 2;
             if (chosen) c.fill(x + 5, yy - 5, x + side - 5, yy + 18, 0xFF32104D);
-            c.drawTextWithShadow(textRenderer, nav[i], x + 11, yy + 2, chosen ? TEXT : MUTED);
+            int labelX = compactLayout ? x + 27 : x + 11;
+            c.drawTextWithShadow(textRenderer, nav[i], labelX, yy + 2, chosen ? TEXT : MUTED);
         }
-        c.fill(x + 8, y + h - 54, x + side - 8, y + h - 10, 0xFF241038);
-        c.drawTextWithShadow(textRenderer, "♛ PREMIUM", x + 14, y + h - 43, PURPLE);
-        c.drawTextWithShadow(textRenderer, "HellyVisuals", x + 14, y + h - 28, TEXT);
+        if (!compactLayout) {
+            c.fill(x + 8, y + h - 54, x + side - 8, y + h - 10, 0xFF241038);
+            c.drawTextWithShadow(textRenderer, "♛ PREMIUM", x + 14, y + h - 43, PURPLE);
+            c.drawTextWithShadow(textRenderer, "HellyVisuals", x + 14, y + h - 28, TEXT);
+        }
 
         int mainX = x + side + 12;
         int rightW = compactLayout ? 0 : Math.max(112, Math.min(220, w / 4));
