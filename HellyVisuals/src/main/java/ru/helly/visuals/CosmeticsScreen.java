@@ -10,7 +10,8 @@ import org.lwjgl.glfw.GLFW;
 /** Neon-purple cosmetics wardrobe. Lightweight: only UI drawing and existing client-side cosmetic toggles. */
 public final class CosmeticsScreen extends Screen {
     private final Screen parent;
-    private int selected = 0;\n    private int activeCategory = 0;
+    private int selected = 0;
+    private int activeCategory = 0;
     private int panelX, panelY, panelW, panelH;
     private static final String[] NAMES = {
             "Фиолетовые крылья", "Ангельские крылья", "Демонические крылья", "Кибер-крылья",
@@ -43,7 +44,8 @@ public final class CosmeticsScreen extends Screen {
                 HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
                 HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
                 HellyVisualsClient.orbitCrystalsEnabled, HellyVisualsClient.magicAtmosphereEnabled,
-                HellyVisualsClient.skyStarsEnabled, HellyVisualsClient.trailFxEnabled
+                HellyVisualsClient.skyStarsEnabled, HellyVisualsClient.trailFxEnabled,
+                HellyVisualsClient.petCompanionEnabled
         };
     }
 
@@ -54,13 +56,25 @@ public final class CosmeticsScreen extends Screen {
             case 8 -> HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
             case 9 -> HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
             case 10 -> HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
-            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;\n            case 12 -> HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
+            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+            case 12 -> HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
         }
         selected = index;
         HellyVisualsClient.saveConfig();
     }
 
-    private int[] categoryItems() {\n        return switch (activeCategory) {\n            case 1 -> new int[]{0,1,2,3};\n            case 2 -> new int[]{7,9};\n            case 3 -> new int[]{8,9,10,11};\n            case 4 -> new int[]{4,5,6};\n            case 5 -> new int[]{12};\n            default -> new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12};\n        };\n    }\n\n    @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+    private int[] categoryItems() {
+        return switch (activeCategory) {
+            case 1 -> new int[]{0,1,2,3};
+            case 2 -> new int[]{7,9};
+            case 3 -> new int[]{8,9,10,11};
+            case 4 -> new int[]{4,5,6};
+            case 5 -> new int[]{12};
+            default -> new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12};
+        };
+    }
+
+    @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         renderBackground(c, mouseX, mouseY, delta);
         int x = panelX, y = panelY, w = panelW, h = panelH;
         c.fill(0, 0, width, height, 0x6605000B);
@@ -185,15 +199,19 @@ public final class CosmeticsScreen extends Screen {
         int tabY = panelY + 51;
         int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
         if (mouseY >= tabY && mouseY <= tabY + 22 && mouseX >= mainX && mouseX < mainX + tabW * GROUPS.length) {
+            activeCategory = Math.max(0, Math.min(GROUPS.length - 1, (int) ((mouseX - mainX) / tabW)));
+            selected = -1;
             return true;
         }
         int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
         int gap = 6, gridTop = tabY + 31, gridBottom = panelY + panelH - 62;
         int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
         int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
-        for (int i = 0; i < NAMES.length; i++) {
-            int bx = mainX + (i % cols) * (cardW + gap);
-            int by = gridTop + (i / cols) * (cardH + gap);
+        int[] visibleItems = categoryItems();
+        for (int slot = 0; slot < visibleItems.length; slot++) {
+            int i = visibleItems[slot];
+            int bx = mainX + (slot % cols) * (cardW + gap);
+            int by = gridTop + (slot / cols) * (cardH + gap);
             if (mouseX >= bx && mouseX <= bx + cardW && mouseY >= by && mouseY <= by + cardH) {
                 toggle(i);
                 return true;
