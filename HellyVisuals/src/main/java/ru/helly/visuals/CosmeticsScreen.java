@@ -82,7 +82,8 @@ public final class CosmeticsScreen extends Screen {
         c.fill(x, y, x + w, y + h, 0xF20D0719);
         c.fill(x, y, x + w, y + 3, PURPLE);
 
-        int side = Math.max(76, Math.min(150, w / 7));
+        boolean compactLayout = w < 640;
+        int side = compactLayout ? 64 : Math.max(76, Math.min(150, w / 7));
         c.fill(x, y + 3, x + side, y + h, 0xFF12091F);
         c.drawTextWithShadow(textRenderer, "♛ HELLY", x + 10, y + 13, PURPLE);
         c.drawTextWithShadow(textRenderer, "VISUALS", x + 10, y + 26, TEXT);
@@ -99,7 +100,7 @@ public final class CosmeticsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "HellyVisuals", x + 14, y + h - 28, TEXT);
 
         int mainX = x + side + 12;
-        int rightW = Math.max(112, Math.min(220, w / 4));
+        int rightW = compactLayout ? 0 : Math.max(112, Math.min(220, w / 4));
         int rightX = x + w - rightW - 10;
         int mainW = rightX - mainX - 10;
         c.fill(mainX, y + 10, rightX - 6, y + 43, 0xFF1D102B);
@@ -107,11 +108,13 @@ public final class CosmeticsScreen extends Screen {
         c.drawTextWithShadow(textRenderer, "Украшай свой Minecraft стиль", mainX + 10, y + 29, MUTED);
 
         int tabY = y + 51;
-        int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
+        String[] compactGroups = {"Все", "Крыл.", "Ауры", "Эфф.", "Шап.", "Питом."};
+        int tabW = Math.max(30, (mainW - 8) / GROUPS.length);
         for (int i = 0; i < GROUPS.length; i++) {
             int bx = mainX + i * tabW;
             c.fill(bx, tabY, bx + tabW - 3, tabY + 22, i == activeCategory ? 0xFF7620C8 : 0xFF251435);
-            c.drawTextWithShadow(textRenderer, GROUPS[i], bx + 5, tabY + 7, TEXT);
+            String tabLabel = compactLayout ? compactGroups[i] : GROUPS[i];
+            c.drawTextWithShadow(textRenderer, tabLabel, bx + 4, tabY + 7, TEXT);
         }
 
         int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
@@ -143,20 +146,24 @@ public final class CosmeticsScreen extends Screen {
             c.drawTextWithShadow(textRenderer, "В этой категории пока пусто", mainX + 8, gridTop + 12, MUTED);
         }
 
-        int previewTop = y + 50;
-        c.fill(rightX, previewTop, x + w - 10, y + h - 62, 0xB91C102B);
-        c.drawTextWithShadow(textRenderer, "ПРЕДПРОСМОТР 3D", rightX + 8, previewTop + 9, PURPLE);
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player != null && rightW > 120 && h > 180) {
-            int modelX = rightX + 8, modelY = previewTop + 28;
-            int modelW = rightW - 16, modelH = Math.max(75, y + h - 105 - modelY);
-            InventoryScreen.drawEntity(c, modelX, modelY, modelX + modelW, modelY + modelH,
-                    Math.min(65, Math.max(32, modelH / 3)), (float) mouseX, (float) mouseY, 0.0f, client.player);
-        }
-        c.drawTextWithShadow(textRenderer, "АКТИВНЫЕ", rightX + 8, y + h - 52, TEXT);
         int activeCount = 0;
         for (boolean value : on) if (value) activeCount++;
-        c.drawTextWithShadow(textRenderer, "Эффектов: " + activeCount, rightX + 8, y + h - 38, MUTED);
+        if (rightW > 0) {
+            int previewTop = y + 50;
+            c.fill(rightX, previewTop, x + w - 10, y + h - 62, 0xB91C102B);
+            c.drawTextWithShadow(textRenderer, "ПРЕДПРОСМОТР 3D", rightX + 8, previewTop + 9, PURPLE);
+            if (client.player != null && rightW > 120 && h > 180) {
+                int modelX = rightX + 8, modelY = previewTop + 28;
+                int modelW = rightW - 16, modelH = Math.max(75, y + h - 105 - modelY);
+                InventoryScreen.drawEntity(c, modelX, modelY, modelX + modelW, modelY + modelH,
+                        Math.min(65, Math.max(32, modelH / 3)), (float) mouseX, (float) mouseY, 0.0f, client.player);
+            }
+            c.drawTextWithShadow(textRenderer, "АКТИВНЫЕ", rightX + 8, y + h - 52, TEXT);
+            c.drawTextWithShadow(textRenderer, "Эффектов: " + activeCount, rightX + 8, y + h - 38, MUTED);
+        } else {
+            c.drawTextWithShadow(textRenderer, "Активных эффектов: " + activeCount, mainX + 8, y + h - 38, MUTED);
+        }
 
         c.fill(mainX, y + h - 25, x + w - 10, y + h - 5, 0xFF21102F);
         c.drawTextWithShadow(textRenderer, "Размер 100%   •   Цвет " + (HellyVisualsClient.theme + 1), mainX + 8, y + h - 18, MUTED);
@@ -196,9 +203,10 @@ public final class CosmeticsScreen extends Screen {
             MinecraftClient.getInstance().setScreen(parent);
             return true;
         }
-        int side = Math.max(76, Math.min(150, panelW / 7));
+        boolean compactLayout = panelW < 640;
+        int side = compactLayout ? 64 : Math.max(76, Math.min(150, panelW / 7));
         int mainX = panelX + side + 12;
-        int rightW = Math.max(112, Math.min(220, panelW / 4));
+        int rightW = compactLayout ? 0 : Math.max(112, Math.min(220, panelW / 4));
         int rightX = panelX + panelW - rightW - 10;
         int mainW = rightX - mainX - 10;
         int tabY = panelY + 51;
