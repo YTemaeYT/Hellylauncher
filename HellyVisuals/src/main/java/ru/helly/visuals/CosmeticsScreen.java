@@ -210,7 +210,7 @@ public final class CosmeticsScreen extends Screen {
         int rightX = panelX + panelW - rightW - 10;
         int mainW = rightX - mainX - 10;
         int tabY = panelY + 51;
-        int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
+        int tabW = Math.max(30, (mainW - 8) / GROUPS.length);
         if (mouseY >= tabY && mouseY <= tabY + 22 && mouseX >= mainX && mouseX < mainX + tabW * GROUPS.length) {
             activeCategory = Math.max(0, Math.min(GROUPS.length - 1, (int) ((mouseX - mainX) / tabW)));
             selected = -1;
