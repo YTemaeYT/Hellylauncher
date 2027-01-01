@@ -293,44 +293,8 @@ public final class HellyVisualsClient implements ClientModInitializer {
         double dx = px - lastX, dy = py - lastY, dz = pz - lastZ;
         boolean moving = hasLastPosition && (dx * dx + dy * dy + dz * dz) > 0.0025;
         boolean onGround = player.isOnGround();
-        // Lightweight particle-based cosmetic approximations. These are client-side
-        // particles around the local player, not custom 3D wearable models.
-        if (wingsFxEnabled && fxTick % 3 == 0) {
-            for (int i = 0; i < 4; i++) {
-                double spread = 0.35 + i * 0.16;
-                double height = 0.65 + i * 0.22;
-                client.world.addParticle(ParticleTypes.END_ROD, px - spread, py + height, pz,
-                        -0.015, 0.008, 0.0);
-                client.world.addParticle(ParticleTypes.END_ROD, px + spread, py + height, pz,
-                        0.015, 0.008, 0.0);
-            }
-        }
-        if (haloFxEnabled && fxTick % 4 == 0) {
-            double angle = fxTick * 0.12;
-            for (int i = 0; i < 8; i++) {
-                double a = angle + Math.PI * 2.0 * i / 8.0;
-                client.world.addParticle(ParticleTypes.WAX_ON,
-                        px + Math.cos(a) * 0.38, py + 2.12 + Math.sin(a) * 0.07,
-                        pz + Math.sin(a) * 0.38, 0.0, 0.004, 0.0);
-            }
-        }
-        if (orbitCrystalsEnabled && fxTick % 4 == 0) {
-            double angle = fxTick * 0.10;
-            for (int i = 0; i < 4; i++) {
-                double a = angle + Math.PI * 2.0 * i / 4.0;
-                client.world.addParticle(ParticleTypes.END_ROD,
-                        px + Math.cos(a) * 0.85, py + 1.0 + Math.sin(angle + i) * 0.18,
-                        pz + Math.sin(a) * 0.85, 0.0, 0.012, 0.0);
-            }
-        }
-        if (petCompanionEnabled && fxTick % 6 == 0) {
-            double angle = fxTick * 0.055;
-            double petX = px + Math.cos(angle) * 0.95;
-            double petZ = pz + Math.sin(angle) * 0.95;
-            double petY = py + 1.05 + Math.sin(angle * 2.0) * 0.18;
-            client.world.addParticle(ParticleTypes.HAPPY_VILLAGER, petX, petY, petZ, 0.0, 0.015, 0.0);
-            client.world.addParticle(ParticleTypes.END_ROD, petX, petY + 0.12, petZ, 0.0, 0.008, 0.0);
-        }
+        // Wings, halo, orbiting crystals and companion are rendered as 3D meshes
+        // by CosmeticRenderMixin. Do not spawn particle substitutes for those models.
         if (landingFxEnabled && onGround && !wasOnGround && fxTick % 2 == 0) {
             for (int i = 0; i < 10; i++) {
                 double a = Math.PI * 2.0 * i / 10.0;
