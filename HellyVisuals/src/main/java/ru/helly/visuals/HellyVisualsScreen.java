@@ -186,7 +186,7 @@ public final class HellyVisualsScreen extends Screen {
         if (button != 0) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < PAGES.length; i++) {
             int by = y + 44 + i * 25;
-            if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { page = i; return true; }
+            if (mx >= x + 8 && mx <= x + 104 && my >= by && my <= by + 24) { if (i == 9) net.minecraft.client.MinecraftClient.getInstance().setScreen(new CosmeticsScreen(this)); else page = i; return true; }
         }
         int cx = x + 128;
         if (page == 0) {
