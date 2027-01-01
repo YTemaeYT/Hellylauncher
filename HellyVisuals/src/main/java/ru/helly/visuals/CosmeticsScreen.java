@@ -187,7 +187,7 @@ public final class CosmeticsScreen extends Screen {
 
         c.fill(mainX, y + h - 25, x + w - 10, y + h - 5, 0xFF21102F);
         c.drawTextWithShadow(textRenderer, "Размер 100%   •   Цвет " + (HellyVisualsClient.theme + 1), mainX + 8, y + h - 18, MUTED);
-        c.drawTextWithShadow(textRenderer, "ПРИМЕНИТЬ", x + w - 94, y + h - 18, PURPLE);
+        c.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", x + w - 94, y + h - 18, PURPLE);
         super.render(c, mouseX, mouseY, delta);
     }
 
