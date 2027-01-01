@@ -132,7 +132,7 @@ public final class CosmeticsScreen extends Screen {
             int modelX = rightX + 8, modelY = previewTop + 28;
             int modelW = rightW - 16, modelH = Math.max(75, y + h - 105 - modelY);
             InventoryScreen.drawEntity(c, modelX, modelY, modelX + modelW, modelY + modelH,
-                    Math.min(65, Math.max(32, modelH / 3)), mouseX, mouseY, client.player);
+                    Math.min(65, Math.max(32, modelH / 3)), (float) mouseX, (float) mouseY, 0.0f, client.player);
         }
         c.drawTextWithShadow(textRenderer, "АКТИВНЫЕ", rightX + 8, y + h - 52, TEXT);
         int activeCount = 0;
