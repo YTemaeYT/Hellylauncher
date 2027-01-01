@@ -1,0 +1,216 @@
+package ru.helly.visuals;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+/** Neon-purple cosmetics wardrobe. Lightweight: only UI drawing and existing client-side cosmetic toggles. */
+public final class CosmeticsScreen extends Screen {
+    private final Screen parent;
+    private int selected = 0;
+    private int panelX, panelY, panelW, panelH;
+    private static final String[] NAMES = {
+            "Фиолетовые крылья", "Ангельские крылья", "Демонические крылья", "Кибер-крылья",
+            "Корона Императора", "Корона Тьмы", "Неоновая корона", "Halo",
+            "Вихрь частиц", "Сердца", "Звёзды", "Пламя"
+    };
+    private static final String[] GROUPS = {"Все", "Крылья", "Ауры", "Эффекты", "Шапки", "Питомцы"};
+    private static final int PURPLE = 0xFFB44CFF;
+    private static final int TEXT = 0xFFF4EFFF;
+    private static final int MUTED = 0xFFB7A7C9;
+    private static final int CARD = 0xE51A1028;
+    private static final int[] COLORS = {0xFFB44CFF,0xFFE7E0FF,0xFFFF4B63,0xFF41CFFF,0xFFFFC64D,0xFF9D75FF};
+
+    public CosmeticsScreen(Screen parent) {
+        super(Text.literal("HellyVisuals Cosmetics"));
+        this.parent = parent;
+    }
+
+    @Override protected void init() {
+        panelW = Math.min(width - 12, 980);
+        panelH = Math.min(height - 12, 620);
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+    }
+
+    private boolean[] active() {
+        return new boolean[] {
+                HellyVisualsClient.wingsFxEnabled, HellyVisualsClient.wingsFxEnabled,
+                HellyVisualsClient.wingsFxEnabled, HellyVisualsClient.wingsFxEnabled,
+                HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
+                HellyVisualsClient.haloFxEnabled, HellyVisualsClient.haloFxEnabled,
+                HellyVisualsClient.orbitCrystalsEnabled, HellyVisualsClient.magicAtmosphereEnabled,
+                HellyVisualsClient.skyStarsEnabled, HellyVisualsClient.trailFxEnabled
+        };
+    }
+
+    private void toggle(int index) {
+        switch (index) {
+            case 0,1,2,3 -> HellyVisualsClient.wingsFxEnabled = !HellyVisualsClient.wingsFxEnabled;
+            case 4,5,6,7 -> HellyVisualsClient.haloFxEnabled = !HellyVisualsClient.haloFxEnabled;
+            case 8 -> HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
+            case 9 -> HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
+            case 10 -> HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
+            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+        }
+        selected = index;
+        HellyVisualsClient.saveConfig();
+    }
+
+    @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+        renderBackground(c, mouseX, mouseY, delta);
+        int x = panelX, y = panelY, w = panelW, h = panelH;
+        c.fill(0, 0, width, height, 0x6605000B);
+        c.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF8A28D8);
+        c.fill(x, y, x + w, y + h, 0xF20D0719);
+        c.fill(x, y, x + w, y + 3, PURPLE);
+
+        int side = Math.max(76, Math.min(150, w / 7));
+        c.fill(x, y + 3, x + side, y + h, 0xFF12091F);
+        c.drawTextWithShadow(textRenderer, "♛ HELLY", x + 10, y + 13, PURPLE);
+        c.drawTextWithShadow(textRenderer, "VISUALS", x + 10, y + 26, TEXT);
+        c.drawTextWithShadow(textRenderer, "1.21.4 FABRIC", x + 10, y + 41, MUTED);
+        String[] nav = {"⌂ Главная","▦ Модули","✦ Косметика","⚙ Настройки","▣ Профили","▤ HUD"};
+        for (int i = 0; i < nav.length; i++) {
+            int yy = y + 62 + i * 27;
+            boolean chosen = i == 2;
+            if (chosen) c.fill(x + 5, yy - 5, x + side - 5, yy + 18, 0xFF32104D);
+            c.drawTextWithShadow(textRenderer, nav[i], x + 11, yy + 2, chosen ? TEXT : MUTED);
+        }
+        c.fill(x + 8, y + h - 54, x + side - 8, y + h - 10, 0xFF241038);
+        c.drawTextWithShadow(textRenderer, "♛ PREMIUM", x + 14, y + h - 43, PURPLE);
+        c.drawTextWithShadow(textRenderer, "HellyVisuals", x + 14, y + h - 28, TEXT);
+
+        int mainX = x + side + 12;
+        int rightW = Math.max(112, Math.min(220, w / 4));
+        int rightX = x + w - rightW - 10;
+        int mainW = rightX - mainX - 10;
+        c.fill(mainX, y + 10, rightX - 6, y + 43, 0xFF1D102B);
+        c.drawTextWithShadow(textRenderer, "✦  КОСМЕТИКА", mainX + 10, y + 15, TEXT);
+        c.drawTextWithShadow(textRenderer, "Украшай свой Minecraft стиль", mainX + 10, y + 29, MUTED);
+
+        int tabY = y + 51;
+        int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
+        for (int i = 0; i < GROUPS.length; i++) {
+            int bx = mainX + i * tabW;
+            c.fill(bx, tabY, bx + tabW - 3, tabY + 22, i == 0 ? 0xFF7620C8 : 0xFF251435);
+            c.drawTextWithShadow(textRenderer, GROUPS[i], bx + 5, tabY + 7, TEXT);
+        }
+
+        int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
+        int gap = 6;
+        int gridTop = tabY + 31;
+        int gridBottom = y + h - 62;
+        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
+        int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
+        boolean[] on = active();
+        for (int i = 0; i < NAMES.length; i++) {
+            int col = i % cols, row = i / cols;
+            int bx = mainX + col * (cardW + gap);
+            int by = gridTop + row * (cardH + gap);
+            boolean picked = selected == i;
+            c.fill(bx - (picked ? 1 : 0), by - (picked ? 1 : 0), bx + cardW + (picked ? 1 : 0), by + cardH + (picked ? 1 : 0), picked ? PURPLE : 0xFF3B1A56);
+            c.fill(bx + 1, by + 1, bx + cardW - 1, by + cardH - 1, CARD);
+            int color = COLORS[i % COLORS.length];
+            int cx = bx + cardW / 2, cy = by + cardH / 2 - 7;
+            drawCosmeticIcon(c, i, cx, cy, color);
+            String label = NAMES[i];
+            while (textRenderer.getWidth(label) > cardW - 8 && label.length() > 5) label = label.substring(0, label.length() - 2) + "…";
+            int tx = bx + (cardW - textRenderer.getWidth(label)) / 2;
+            c.drawTextWithShadow(textRenderer, label, tx, by + cardH - 17, TEXT);
+            if (on[i]) c.fill(bx + cardW - 10, by + 5, bx + cardW - 5, by + 10, 0xFF65E6A4);
+        }
+
+        int previewTop = y + 50;
+        c.fill(rightX, previewTop, x + w - 10, y + h - 62, 0xB91C102B);
+        c.drawTextWithShadow(textRenderer, "ПРЕДПРОСМОТР 3D", rightX + 8, previewTop + 9, PURPLE);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && rightW > 120 && h > 180) {
+            int modelX = rightX + 8, modelY = previewTop + 28;
+            int modelW = rightW - 16, modelH = Math.max(75, y + h - 105 - modelY);
+            InventoryScreen.drawEntity(c, modelX, modelY, modelX + modelW, modelY + modelH,
+                    Math.min(65, Math.max(32, modelH / 3)), mouseX, mouseY, client.player);
+        }
+        c.drawTextWithShadow(textRenderer, "АКТИВНЫЕ", rightX + 8, y + h - 52, TEXT);
+        int activeCount = 0;
+        for (boolean value : on) if (value) activeCount++;
+        c.drawTextWithShadow(textRenderer, "Эффектов: " + activeCount, rightX + 8, y + h - 38, MUTED);
+
+        c.fill(mainX, y + h - 25, x + w - 10, y + h - 5, 0xFF21102F);
+        c.drawTextWithShadow(textRenderer, "Размер 100%   •   Цвет " + (HellyVisualsClient.theme + 1), mainX + 8, y + h - 18, MUTED);
+        c.drawTextWithShadow(textRenderer, "ПРИМЕНИТЬ", x + w - 94, y + h - 18, PURPLE);
+        super.render(c, mouseX, mouseY, delta);
+    }
+
+    private void drawCosmeticIcon(DrawContext c, int type, int cx, int cy, int color) {
+        switch (type) {
+            case 0,1,2,3 -> {
+                c.fill(cx - 18, cy - 3, cx - 3, cy + 10, color);
+                c.fill(cx + 3, cy - 3, cx + 18, cy + 10, color);
+                c.fill(cx - 12, cy - 10, cx - 5, cy + 5, color);
+                c.fill(cx + 5, cy - 10, cx + 12, cy + 5, color);
+            }
+            case 4,5,6 -> {
+                c.fill(cx - 16, cy - 8, cx + 16, cy + 5, color);
+                c.fill(cx - 12, cy - 14, cx - 7, cy - 5, color);
+                c.fill(cx - 3, cy - 16, cx + 3, cy - 5, color);
+                c.fill(cx + 7, cy - 14, cx + 12, cy - 5, color);
+            }
+            case 7 -> {
+                c.fill(cx - 17, cy - 10, cx + 17, cy - 7, color);
+                c.fill(cx - 17, cy + 7, cx + 17, cy + 10, color);
+                c.fill(cx - 17, cy - 7, cx - 14, cy + 7, color);
+                c.fill(cx + 14, cy - 7, cx + 17, cy + 7, color);
+            }
+            default -> {
+                c.fill(cx - 10, cy - 10, cx + 10, cy + 10, color);
+                c.fill(cx - 4, cy - 16, cx + 4, cy + 16, 0xFFEDD7FF);
+            }
+        }
+    }
+
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1) {
+            MinecraftClient.getInstance().setScreen(parent);
+            return true;
+        }
+        int side = Math.max(76, Math.min(150, panelW / 7));
+        int mainX = panelX + side + 12;
+        int rightW = Math.max(112, Math.min(220, panelW / 4));
+        int rightX = panelX + panelW - rightW - 10;
+        int mainW = rightX - mainX - 10;
+        int tabY = panelY + 51;
+        int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
+        if (mouseY >= tabY && mouseY <= tabY + 22 && mouseX >= mainX && mouseX < mainX + tabW * GROUPS.length) {
+            return true;
+        }
+        int cols = mainW > 470 ? 4 : mainW > 290 ? 3 : 2;
+        int gap = 6, gridTop = tabY + 31, gridBottom = panelY + panelH - 62;
+        int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
+        int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
+        for (int i = 0; i < NAMES.length; i++) {
+            int bx = mainX + (i % cols) * (cardW + gap);
+            int by = gridTop + (i / cols) * (cardH + gap);
+            if (mouseX >= bx && mouseX <= bx + cardW && mouseY >= by && mouseY <= by + cardH) {
+                toggle(i);
+                return true;
+            }
+        }
+        if (mouseY >= panelY + panelH - 27 && mouseX >= rightX - 5) {
+            HellyVisualsClient.saveConfig();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            MinecraftClient.getInstance().setScreen(parent);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+}
