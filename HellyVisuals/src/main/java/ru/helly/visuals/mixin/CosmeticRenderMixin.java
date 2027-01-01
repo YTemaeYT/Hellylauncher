@@ -126,10 +126,12 @@ public abstract class CosmeticRenderMixin {
                                     float r, float g, float b, int light) {
         var e = matrices.peek();
         float z = 0.0f;
-        // Two tapered halves on the front and back create a pointed, leaf-like 3D feather.
-        quad(out,e,x-halfWidth,y,z,x,y+length,z,x,y+length,z+0.012f,r*0.78f,g*0.78f,b*0.82f);
-        quad(out,e,x,y+length,z,x+halfWidth,y,z,x,y+length,z+0.012f,r,g,b);
-        quad(out,e,x-halfWidth,y,z-0.012f,x,y+length,z-0.012f,x+halfWidth,y,z-0.012f,r*0.66f,g*0.66f,b*0.72f);
+        // Faceted feather silhouette: three shaded triangular faces form a tapered vane.
+        quad(out,e,x-halfWidth,y,z,x,y+length,z,x+halfWidth,y,z,r*0.78f,g*0.78f,b*0.82f);
+        quad(out,e,x-halfWidth,y,z,x,y+length*0.58f,z-0.012f,x,y+length,z,r,g,b);
+        quad(out,e,x+halfWidth,y,z,x,y+length,z,x,y+length*0.58f,z-0.012f,r*0.88f,g*0.88f,b);
+        // Thin back face adds depth and keeps the silhouette visible from either side.
+        quad(out,e,x+halfWidth,y,z+0.018f,x,y+length,z+0.018f,x-halfWidth,y,z+0.018f,r*0.62f,g*0.62f,b*0.72f);
     }
 
     private static void meshRibbon(MatrixStack matrices, VertexConsumer out, float x, float y, float z, float length,
