@@ -165,7 +165,7 @@ public final class CosmeticsScreen extends Screen {
         if (rightW > 0) {
             int previewTop = y + 50;
             c.fill(rightX, previewTop, x + w - 10, y + h - 62, 0xB91C102B);
-            c.drawTextWithShadow(textRenderer, "ПРЕДПРОСМОТР 3D", rightX + 8, previewTop + 9, PURPLE);
+            c.drawTextWithShadow(textRenderer, "ПЕРСОНАЖ 3D", rightX + 8, previewTop + 9, PURPLE);
             if (client.player != null && rightW > 120 && h > 180) {
                 int modelX = rightX + 8, modelY = previewTop + 28;
                 int modelW = rightW - 16, modelH = Math.max(75, y + h - 105 - modelY);
@@ -186,28 +186,53 @@ public final class CosmeticsScreen extends Screen {
 
     private void drawCosmeticIcon(DrawContext c, int type, int cx, int cy, int color) {
         switch (type) {
-            case 0,1,2,3 -> {
+            case 0 -> { // wings
                 c.fill(cx - 18, cy - 3, cx - 3, cy + 10, color);
                 c.fill(cx + 3, cy - 3, cx + 18, cy + 10, color);
                 c.fill(cx - 12, cy - 10, cx - 5, cy + 5, color);
                 c.fill(cx + 5, cy - 10, cx + 12, cy + 5, color);
             }
-            case 4,5,6 -> {
-                c.fill(cx - 16, cy - 8, cx + 16, cy + 5, color);
-                c.fill(cx - 12, cy - 14, cx - 7, cy - 5, color);
-                c.fill(cx - 3, cy - 16, cx + 3, cy - 5, color);
-                c.fill(cx + 7, cy - 14, cx + 12, cy - 5, color);
-            }
-            case 7 -> {
+            case 1 -> { // halo
                 c.fill(cx - 17, cy - 10, cx + 17, cy - 7, color);
                 c.fill(cx - 17, cy + 7, cx + 17, cy + 10, color);
                 c.fill(cx - 17, cy - 7, cx - 14, cy + 7, color);
                 c.fill(cx + 14, cy - 7, cx + 17, cy + 7, color);
             }
-            default -> {
-                c.fill(cx - 10, cy - 10, cx + 10, cy + 10, color);
-                c.fill(cx - 4, cy - 16, cx + 4, cy + 16, 0xFFEDD7FF);
+            case 2, 8, 9 -> { // crystals and stars
+                c.fill(cx - 3, cy - 16, cx + 3, cy + 16, color);
+                c.fill(cx - 14, cy - 3, cx + 14, cy + 3, color);
+                c.fill(cx - 9, cy - 9, cx + 9, cy + 9, 0xFFEDD7FF);
             }
+            case 3 -> { // pet
+                c.fill(cx - 10, cy - 8, cx + 10, cy + 10, color);
+                c.fill(cx - 9, cy - 14, cx - 3, cy - 7, color);
+                c.fill(cx + 3, cy - 14, cx + 9, cy - 7, color);
+                c.fill(cx - 5, cy - 1, cx - 2, cy + 2, 0xFF101018);
+                c.fill(cx + 2, cy - 1, cx + 5, cy + 2, 0xFF101018);
+            }
+            case 4, 5 -> { // aura and aurora
+                c.fill(cx - 16, cy - 13, cx + 16, cy - 10, color);
+                c.fill(cx - 16, cy + 10, cx + 16, cy + 13, color);
+                c.fill(cx - 16, cy - 10, cx - 13, cy + 10, color);
+                c.fill(cx + 13, cy - 10, cx + 16, cy + 10, color);
+            }
+            case 6, 7 -> { // trails
+                c.fill(cx - 18, cy - 8, cx + 5, cy - 4, color);
+                c.fill(cx - 12, cy, cx + 12, cy + 4, color);
+                c.fill(cx - 5, cy + 8, cx + 18, cy + 12, color);
+            }
+            case 10 -> { // portal
+                c.fill(cx - 13, cy - 16, cx - 9, cy + 16, color);
+                c.fill(cx + 9, cy - 16, cx + 13, cy + 16, color);
+                c.fill(cx - 9, cy - 16, cx + 9, cy - 12, color);
+                c.fill(cx - 9, cy + 12, cx + 9, cy + 16, color);
+            }
+            case 11, 12 -> { // totem and enchantment
+                c.fill(cx - 10, cy - 12, cx + 10, cy + 12, color);
+                c.fill(cx - 3, cy - 17, cx + 3, cy + 17, 0xFFEDD7FF);
+                c.fill(cx - 15, cy - 2, cx + 15, cy + 2, 0xFFEDD7FF);
+            }
+            default -> c.fill(cx - 7, cy - 7, cx + 7, cy + 7, color);
         }
     }
 
