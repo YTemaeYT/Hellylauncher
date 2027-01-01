@@ -10,12 +10,12 @@ import org.lwjgl.glfw.GLFW;
 /** Neon-purple cosmetics wardrobe. Lightweight: only UI drawing and existing client-side cosmetic toggles. */
 public final class CosmeticsScreen extends Screen {
     private final Screen parent;
-    private int selected = 0;
+    private int selected = 0;\n    private int activeCategory = 0;
     private int panelX, panelY, panelW, panelH;
     private static final String[] NAMES = {
             "Фиолетовые крылья", "Ангельские крылья", "Демонические крылья", "Кибер-крылья",
             "Корона Императора", "Корона Тьмы", "Неоновая корона", "Halo",
-            "Вихрь частиц", "Сердца", "Звёзды", "Пламя"
+            "Вихрь частиц", "Сердца", "Звёзды", "Пламя", "Питомец"
     };
     private static final String[] GROUPS = {"Все", "Крылья", "Ауры", "Эффекты", "Шапки", "Питомцы"};
     private static final int PURPLE = 0xFFB44CFF;
@@ -54,13 +54,13 @@ public final class CosmeticsScreen extends Screen {
             case 8 -> HellyVisualsClient.orbitCrystalsEnabled = !HellyVisualsClient.orbitCrystalsEnabled;
             case 9 -> HellyVisualsClient.magicAtmosphereEnabled = !HellyVisualsClient.magicAtmosphereEnabled;
             case 10 -> HellyVisualsClient.skyStarsEnabled = !HellyVisualsClient.skyStarsEnabled;
-            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;
+            case 11 -> HellyVisualsClient.trailFxEnabled = !HellyVisualsClient.trailFxEnabled;\n            case 12 -> HellyVisualsClient.petCompanionEnabled = !HellyVisualsClient.petCompanionEnabled;
         }
         selected = index;
         HellyVisualsClient.saveConfig();
     }
 
-    @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+    private int[] categoryItems() {\n        return switch (activeCategory) {\n            case 1 -> new int[]{0,1,2,3};\n            case 2 -> new int[]{7,9};\n            case 3 -> new int[]{8,9,10,11};\n            case 4 -> new int[]{4,5,6};\n            case 5 -> new int[]{12};\n            default -> new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12};\n        };\n    }\n\n    @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         renderBackground(c, mouseX, mouseY, delta);
         int x = panelX, y = panelY, w = panelW, h = panelH;
         c.fill(0, 0, width, height, 0x6605000B);
@@ -96,7 +96,7 @@ public final class CosmeticsScreen extends Screen {
         int tabW = Math.max(38, (mainW - 8) / GROUPS.length);
         for (int i = 0; i < GROUPS.length; i++) {
             int bx = mainX + i * tabW;
-            c.fill(bx, tabY, bx + tabW - 3, tabY + 22, i == 0 ? 0xFF7620C8 : 0xFF251435);
+            c.fill(bx, tabY, bx + tabW - 3, tabY + 22, i == activeCategory ? 0xFF7620C8 : 0xFF251435);
             c.drawTextWithShadow(textRenderer, GROUPS[i], bx + 5, tabY + 7, TEXT);
         }
 
