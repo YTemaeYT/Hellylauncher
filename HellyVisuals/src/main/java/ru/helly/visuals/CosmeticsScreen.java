@@ -121,8 +121,10 @@ public final class CosmeticsScreen extends Screen {
         int cardW = Math.max(48, (mainW - (cols - 1) * gap) / cols);
         int cardH = Math.max(49, Math.min(82, (gridBottom - gridTop - 2 * gap) / 3));
         boolean[] on = active();
-        for (int i = 0; i < NAMES.length; i++) {
-            int col = i % cols, row = i / cols;
+        int[] visibleItems = categoryItems();
+        for (int slot = 0; slot < visibleItems.length; slot++) {
+            int i = visibleItems[slot];
+            int col = slot % cols, row = slot / cols;
             int bx = mainX + col * (cardW + gap);
             int by = gridTop + row * (cardH + gap);
             boolean picked = selected == i;
@@ -136,6 +138,9 @@ public final class CosmeticsScreen extends Screen {
             int tx = bx + (cardW - textRenderer.getWidth(label)) / 2;
             c.drawTextWithShadow(textRenderer, label, tx, by + cardH - 17, TEXT);
             if (on[i]) c.fill(bx + cardW - 10, by + 5, bx + cardW - 5, by + 10, 0xFF65E6A4);
+        }
+        if (visibleItems.length == 0) {
+            c.drawTextWithShadow(textRenderer, "В этой категории пока пусто", mainX + 8, gridTop + 12, MUTED);
         }
 
         int previewTop = y + 50;
